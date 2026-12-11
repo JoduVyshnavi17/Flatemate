@@ -1,0 +1,3126 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flatmate — Find your people. Find your place. Feel at home.</title>
+  <meta name="description" content="Flatmate is an intelligent, privacy-first roommate, group-matching, and shared accommodation discovery platform across India." />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              primary: '#7C3AED',
+              deep: '#5B21B6',
+              soft: '#EDE9FE',
+              light: '#F5F3FF',
+              ink: '#1E1B4B',
+              muted: '#64748B',
+              success: '#16A34A',
+              warning: '#F59E0B',
+              error: '#DC2626',
+              darkBg: '#0E0B1D',
+              darkCard: '#17132E',
+              darkBorder: '#2C2654'
+            }
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif']
+          },
+          boxShadow: {
+            'soft': '0 10px 30px -8px rgba(124, 58, 237, 0.12)',
+            'card': '0 18px 42px -12px rgba(30, 27, 75, 0.08)',
+            'glow': '0 12px 30px -6px rgba(124, 58, 237, 0.35)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+    h1, h2, h3, h4, .font-heading { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes floatRev {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(7px); }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseDot {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-float { animation: floatSlow 5.5s ease-in-out infinite; }
+    .animate-float-rev { animation: floatRev 6.5s ease-in-out infinite; }
+    .animate-view { animation: fadeSlideUp 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .typing-dot:nth-child(1) { animation: pulseDot 1.2s infinite 0s; }
+    .typing-dot:nth-child(2) { animation: pulseDot 1.2s infinite 0.2s; }
+    .typing-dot:nth-child(3) { animation: pulseDot 1.2s infinite 0.4s; }
+
+    @keyframes dashPulse {
+      to { stroke-dashoffset: -40; }
+    }
+    @keyframes kenBurnsSlow {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      50% { transform: scale(1.08) translate3d(-1.5%, -1%, 0); }
+      100% { transform: scale(1) translate3d(0, 0, 0); }
+    }
+    @keyframes scanSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+    .animate-dash-flow {
+      stroke-dasharray: 6 6;
+      animation: dashPulse 1.6s linear infinite;
+    }
+    .animate-ken-burns {
+      animation: kenBurnsSlow 14s ease-in-out infinite;
+    }
+    .interactive-card {
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease;
+    }
+    .interactive-card:hover {
+      transform: translateY(-4px);
+    }
+    .interactive-card:active {
+      transform: translateY(-1px) scale(0.992);
+    }
+    button:active:not(:disabled) {
+      transform: scale(0.975);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-float, .animate-float-rev, .animate-view, .typing-dot,
+      .animate-dash-flow, .animate-ken-burns {
+        animation: none !important;
+        transition: none !important;
+      }
+      .interactive-card:hover, .interactive-card:active, button:active {
+        transform: none !important;
+      }
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #C4B5FD; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #3B3370; }
+  </style>
+</head>
+<body class="bg-white text-brand-ink dark:bg-brand-darkBg dark:text-slate-100 antialiased selection:bg-brand-primary selection:text-white transition-colors duration-300">
+
+  <!-- ACCESSIBLE TOAST REGION -->
+  <div id="toast-region" aria-live="polite" class="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-[140] flex flex-col gap-2.5 pointer-events-none max-w-sm w-full"></div>
+
+  <!-- SCROLL PROGRESS INDICATOR -->
+  <div aria-hidden="true" class="fixed top-0 left-0 right-0 h-[3px] z-[60] bg-transparent pointer-events-none">
+    <div id="scroll-progress-bar" class="h-full bg-gradient-to-r from-brand-primary via-purple-400 to-brand-deep transition-[width] duration-75 ease-out" style="width: 0%"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- STICKY TRANSLUCENT NAVBAR                                             -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-50 bg-white/85 dark:bg-brand-darkBg/85 backdrop-blur-xl border-b border-brand-soft/80 dark:border-brand-darkBorder">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+      
+      <!-- Custom Flatmate SVG Logo (Home roof + interlocking friendship/shared living nodes) -->
+      <button onclick="navigate('landing')" class="flex items-center gap-2.5 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary rounded-xl">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-primary to-brand-deep flex items-center justify-center text-white shadow-glow group-hover:scale-105 transition-transform">
+          <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 14.5L16 5.5L27 14.5" />
+            <path d="M8.5 13V24.5C8.5 25.3 9.2 26 10 26H22C22.8 26 23.5 25.3 23.5 24.5V13" />
+            <circle cx="12.8" cy="18.5" r="2.2" fill="currentColor" stroke="none" />
+            <circle cx="19.2" cy="18.5" r="2.2" fill="currentColor" stroke="none" />
+            <path d="M14.8 18.5H17.2" stroke-width="2" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-heading text-xl font-extrabold tracking-tight text-brand-ink dark:text-white block leading-none">Flatmate</span>
+          <span class="text-[10px] font-semibold text-brand-primary dark:text-purple-300 tracking-wide hidden sm:block mt-0.5">Find your people. Find your place.</span>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation Links -->
+      <nav aria-label="Primary Navigation" class="hidden xl:flex items-center gap-5 text-sm font-medium text-brand-muted dark:text-slate-300">
+        <button onclick="navigate('landing')" data-route="landing" class="nav-link hover:text-brand-primary transition py-1">Home</button>
+        <button onclick="navigate('flatmates')" data-route="flatmates" class="nav-link hover:text-brand-primary transition py-1">Find Flatmates</button>
+        <button onclick="navigate('groups')" data-route="groups" class="nav-link hover:text-brand-primary transition py-1">Find Groups</button>
+        <button onclick="navigate('rooms')" data-route="rooms" class="nav-link hover:text-brand-primary transition py-1">Explore Rooms</button>
+        <button onclick="jumpToSection('how-it-works')" class="hover:text-brand-primary transition py-1">How It Works</button>
+        <button onclick="navigate('safety')" data-route="safety" class="nav-link hover:text-brand-primary transition py-1">Safety</button>
+        <button onclick="jumpToSection('about-footer')" class="hover:text-brand-primary transition py-1">About Us</button>
+
+        <!-- STRICTLY PRIVATE ADMIN LINK (Hidden by default; unlocked ONLY for joduvyshnavi@gmail.com or 6300195078) -->
+        <button id="nav-admin-btn" onclick="navigate('admin')" data-route="admin" class="hidden nav-link px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950/80 text-amber-900 dark:text-amber-300 text-xs font-bold border border-amber-300 dark:border-amber-700 items-center gap-1">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          <span>Admin Console</span>
+        </button>
+      </nav>
+
+      <!-- Right Utility & Auth Controls -->
+      <div class="flex items-center gap-2">
+        <!-- Dark Mode Toggle -->
+        <button onclick="toggleDarkMode()" aria-label="Toggle Dark Mode" class="p-2.5 rounded-xl bg-brand-light dark:bg-brand-darkCard text-brand-ink dark:text-purple-200 hover:bg-brand-soft transition">
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+        </button>
+
+        <!-- Messages Icon -->
+        <button onclick="navigate('messages')" aria-label="Messages" class="relative p-2.5 rounded-xl bg-brand-light dark:bg-brand-darkCard text-brand-ink dark:text-purple-200 hover:bg-brand-soft transition">
+          <i data-lucide="message-square" class="w-4 h-4"></i>
+          <span id="nav-msg-badge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-brand-primary text-white text-[10px] font-bold flex items-center justify-center">2</span>
+        </button>
+
+        <!-- Notifications Bell -->
+        <button onclick="toggleNotificationDrawer()" aria-label="Notifications" class="relative p-2.5 rounded-xl bg-brand-light dark:bg-brand-darkCard text-brand-ink dark:text-purple-200 hover:bg-brand-soft transition">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          <span id="nav-notif-badge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-brand-primary text-white text-[10px] font-bold flex items-center justify-center">3</span>
+        </button>
+
+        <!-- Guest State Buttons -->
+        <div id="header-guest-box" class="flex items-center gap-2">
+          <button onclick="openAuthModal('seeker', 'login')" class="hidden sm:inline-flex px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-brand-ink dark:text-slate-200 hover:bg-brand-light dark:hover:bg-brand-darkCard transition">
+            Login
+          </button>
+          <button onclick="openAuthModal('seeker', 'register')" class="px-4 py-2.5 rounded-xl bg-brand-primary hover:bg-brand-deep text-white text-xs sm:text-sm font-semibold shadow-glow transition">
+            Get Started
+          </button>
+        </div>
+
+        <!-- Signed-In User Pill -->
+        <div id="header-auth-box" class="hidden items-center gap-2">
+          <button onclick="openActiveWorkspace()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-brand-soft dark:bg-purple-950/80 text-brand-deep dark:text-purple-200 text-xs sm:text-sm font-semibold hover:bg-purple-200/70 transition">
+            <span id="header-avatar-initial" class="w-6 h-6 rounded-full bg-brand-primary text-white text-xs font-bold flex items-center justify-center">A</span>
+            <span id="header-role-label" class="max-w-[110px] truncate">Dashboard</span>
+          </button>
+          <button onclick="logoutUser()" title="Sign Out" class="p-2 rounded-xl bg-brand-light dark:bg-brand-darkCard text-brand-muted hover:text-brand-error transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NOTIFICATION DRAWER -->
+  <div id="notification-drawer" class="fixed inset-0 z-[95] hidden">
+    <div onclick="toggleNotificationDrawer()" class="fixed inset-0 bg-brand-ink/40 backdrop-blur-xs"></div>
+    <aside class="fixed top-0 right-0 bottom-0 w-full max-w-md bg-white dark:bg-brand-darkCard border-l border-brand-soft dark:border-brand-darkBorder shadow-2xl p-6 flex flex-col justify-between z-10">
+      <div>
+        <div class="flex items-center justify-between pb-4 border-b border-brand-soft dark:border-brand-darkBorder">
+          <div>
+            <h3 class="font-heading text-lg font-bold">Notifications</h3>
+            <p class="text-xs text-brand-muted">Connection requests, room approvals & safety alerts</p>
+          </div>
+          <button onclick="toggleNotificationDrawer()" class="w-8 h-8 rounded-lg bg-brand-light dark:bg-brand-darkBg flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+        <div id="notifications-feed" class="mt-4 space-y-3 overflow-y-auto max-h-[70vh]"></div>
+      </div>
+      <button onclick="markNotificationsRead()" class="w-full py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-brand-primary text-xs font-semibold hover:bg-brand-soft transition">
+        Mark All as Read
+      </button>
+    </aside>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN APPLICATION VIEWS                                                -->
+  <!-- ===================================================================== -->
+  <main class="pb-24 lg:pb-12">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: LANDING PAGE (HERO + 10 COMPLETE SECTIONS)                  -->
+    <!-- =================================================================== -->
+    <section id="route-landing" class="app-route animate-view">
+      
+      <!-- HERO SECTION -->
+      <div id="hero-stage" class="relative overflow-hidden bg-gradient-to-b from-brand-light via-white to-white dark:from-[#16122E] dark:via-brand-darkBg dark:to-brand-darkBg pt-10 pb-20 sm:pt-16 sm:pb-24 px-4 sm:px-6 lg:px-8">
+        <canvas id="hero-ambient-canvas" aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none opacity-80"></canvas>
+        <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-brand-primary/10 blur-3xl pointer-events-none"></div>
+        <div class="absolute top-28 -right-24 w-96 h-96 rounded-full bg-purple-400/15 blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
+          
+          <!-- Hero Left Copy & Search Panel -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-soft dark:bg-purple-950/80 border border-purple-200 dark:border-purple-800 text-brand-deep dark:text-purple-200 text-xs font-semibold">
+              <span class="w-2 h-2 rounded-full bg-brand-primary animate-pulse"></span>
+              <span>Find your people. Find your place. Feel at home.</span>
+            </div>
+
+            <h1 class="font-heading text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-tight text-brand-ink dark:text-white leading-[1.08]">
+              Great homes start with <span class="text-brand-primary">great flatmates.</span>
+            </h1>
+
+            <p class="text-base sm:text-lg text-brand-muted dark:text-slate-300 max-w-2xl leading-relaxed">
+              Find people who match your lifestyle, budget, habits, and future plans. Discover compatible flatmates, roommate groups, and verified shared rooms anywhere in India.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button onclick="navigate('flatmates')" class="px-6 py-3.5 rounded-2xl bg-brand-primary hover:bg-brand-deep text-white font-semibold text-sm sm:text-base shadow-glow transition flex items-center gap-2">
+                <span>Find My Flatmate</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+              <button onclick="navigate('groups')" class="px-6 py-3.5 rounded-2xl bg-white dark:bg-brand-darkCard hover:bg-brand-light text-brand-ink dark:text-white border border-purple-200 dark:border-brand-darkBorder font-semibold text-sm sm:text-base transition">
+                Explore Groups
+              </button>
+              <button onclick="openAuthModal('owner', 'login')" class="px-5 py-3.5 rounded-2xl bg-brand-soft/80 dark:bg-purple-950/60 text-brand-deep dark:text-purple-200 font-semibold text-xs sm:text-sm hover:bg-purple-200/70 transition">
+                Room Owner / Host Portal
+              </button>
+            </div>
+
+            <!-- Interactive Hero Search Panel -->
+            <form onsubmit="handleHeroSearch(event)" class="mt-6 p-4 sm:p-5 rounded-3xl bg-white/95 dark:bg-brand-darkCard/95 backdrop-blur-md border border-purple-100 dark:border-brand-darkBorder shadow-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
+              <div class="lg:col-span-3">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-brand-muted mb-1">City or Location</label>
+                <select id="hero-city" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg border border-purple-100 dark:border-brand-darkBorder text-sm font-medium focus:outline-none focus:border-brand-primary">
+                  <option value="All">All Indian Cities</option>
+                  <option value="Hyderabad">Hyderabad</option>
+                  <option value="Bengaluru">Bengaluru</option>
+                  <option value="Mumbai">Mumbai</option>
+                  <option value="Pune">Pune</option>
+                  <option value="Delhi NCR">Delhi NCR</option>
+                  <option value="Chennai">Chennai</option>
+                  <option value="Kolkata">Kolkata</option>
+                  <option value="Ahmedabad">Ahmedabad</option>
+                  <option value="Gurugram">Gurugram</option>
+                  <option value="Noida">Noida</option>
+                </select>
+              </div>
+
+              <div class="lg:col-span-3">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-brand-muted mb-1">Monthly Budget</label>
+                <select id="hero-budget" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg border border-purple-100 dark:border-brand-darkBorder text-sm font-medium focus:outline-none focus:border-brand-primary">
+                  <option value="50000">Any Monthly Rent</option>
+                  <option value="12000">Up to ₹12,000 / mo</option>
+                  <option value="18000">Up to ₹18,000 / mo</option>
+                  <option value="25000">Up to ₹25,000 / mo</option>
+                  <option value="35000">Up to ₹35,000 / mo</option>
+                </select>
+              </div>
+
+              <div class="lg:col-span-2">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-brand-muted mb-1">Move-In Date</label>
+                <input id="hero-date" type="date" value="2027-01-01" class="w-full px-3 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg border border-purple-100 dark:border-brand-darkBorder text-xs sm:text-sm font-medium focus:outline-none focus:border-brand-primary" />
+              </div>
+
+              <div class="lg:col-span-2">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-brand-muted mb-1">Preference</label>
+                <select id="hero-mode" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg border border-purple-100 dark:border-brand-darkBorder text-sm font-medium focus:outline-none focus:border-brand-primary">
+                  <option value="flatmates">Individual</option>
+                  <option value="groups">Group</option>
+                  <option value="rooms">Shared Rooms</option>
+                </select>
+              </div>
+
+              <div class="lg:col-span-2">
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-brand-primary hover:bg-brand-deep text-white font-semibold text-sm shadow-soft transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="search" class="w-4 h-4"></i>
+                  <span>Search</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Hero Right Interactive Compatibility Network Canvas -->
+          <div class="lg:col-span-5">
+            <div id="hero-parallax-card" class="rounded-[2rem] bg-gradient-to-br from-brand-soft/95 via-white/95 to-brand-light/95 dark:from-brand-darkCard/95 dark:via-[#1E1A3B]/95 dark:to-brand-darkBg/95 backdrop-blur-md border border-purple-200/80 dark:border-brand-darkBorder p-6 shadow-card transition-transform duration-150 ease-out">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-3 py-1 rounded-full bg-white/90 dark:bg-brand-darkBg border border-purple-200 dark:border-purple-800 text-[10px] font-semibold text-brand-deep dark:text-purple-200">
+                  Illustrative preview — personalized after onboarding
+                </span>
+                <span class="text-[11px] font-bold text-brand-primary flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-brand-primary animate-ping"></span>
+                  Live Network
+                </span>
+              </div>
+
+              <!-- Animated SVG Compatibility Network & Shared Apartment Hub -->
+              <svg id="hero-network-svg" class="w-full h-52" viewBox="0 0 420 220" fill="none">
+                <path d="M92 72 Q210 18 328 72" stroke="#7C3AED" stroke-width="2.2" class="animate-dash-flow" opacity="0.7"/>
+                <path d="M92 72 Q145 162 210 172" stroke="#7C3AED" stroke-width="2.2" class="animate-dash-flow" opacity="0.7"/>
+                <path d="M328 72 Q275 162 210 172" stroke="#7C3AED" stroke-width="2.2" class="animate-dash-flow" opacity="0.7"/>
+
+                <!-- Central Shared Apartment Card -->
+                <g transform="translate(152, 56)">
+                  <rect x="10" y="34" width="96" height="70" rx="14" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.2"/>
+                  <path d="M4 38L58 4L112 38" stroke="#5B21B6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <rect x="24" y="50" width="24" height="22" rx="5" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.5"/>
+                  <rect x="68" y="50" width="24" height="22" rx="5" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.5"/>
+                  <rect x="48" y="75" width="20" height="29" rx="4" fill="#7C3AED"/>
+                </g>
+
+                <!-- Floating Left Node -->
+                <g class="animate-float">
+                  <circle cx="88" cy="70" r="30" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.5"/>
+                  <circle cx="88" cy="63" r="9" fill="#DDD6FE"/>
+                  <path d="M73 85 C76 76, 100 76, 103 85" fill="#7C3AED"/>
+                </g>
+
+                <!-- Floating Right Node -->
+                <g class="animate-float-rev">
+                  <circle cx="332" cy="70" r="30" fill="#FFFFFF" stroke="#5B21B6" stroke-width="2.5"/>
+                  <circle cx="332" cy="63" r="9" fill="#DDD6FE"/>
+                  <path d="M317 85 C320 76, 344 76, 347 85" fill="#5B21B6"/>
+                </g>
+
+                <!-- Bottom Compatibility Pulse Node -->
+                <g class="animate-float">
+                  <circle cx="210" cy="176" r="18" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2"/>
+                  <circle cx="210" cy="176" r="6" fill="#7C3AED"/>
+                </g>
+              </svg>
+
+              <!-- Floating Roommate Profile Previews -->
+              <div class="grid grid-cols-2 gap-3 mt-1">
+                <div class="p-3.5 rounded-2xl bg-white/95 dark:bg-brand-darkBg border border-purple-100 dark:border-brand-darkBorder shadow-soft">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold">Ananya • UX Lead</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-brand-success text-[10px] font-bold">Sample 92%</span>
+                  </div>
+                  <p class="text-[11px] text-brand-muted mt-1">Bengaluru • ₹19,000/mo</p>
+                  <div class="flex gap-1 mt-2">
+                    <span class="px-2 py-0.5 rounded-md bg-brand-light dark:bg-purple-950 text-brand-deep dark:text-purple-200 text-[10px]">Early Bird</span>
+                    <span class="px-2 py-0.5 rounded-md bg-brand-light dark:bg-purple-950 text-brand-deep dark:text-purple-200 text-[10px]">Veg</span>
+                  </div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white/95 dark:bg-brand-darkBg border border-purple-100 dark:border-brand-darkBorder shadow-soft">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold">Meghana • M.Des</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-brand-success text-[10px] font-bold">Sample 89%</span>
+                  </div>
+                  <p class="text-[11px] text-brand-muted mt-1">Hyderabad • ₹15,000/mo</p>
+                  <div class="flex gap-1 mt-2">
+                    <span class="px-2 py-0.5 rounded-md bg-brand-light dark:bg-purple-950 text-brand-deep dark:text-purple-200 text-[10px]">Tidy</span>
+                    <span class="px-2 py-0.5 rounded-md bg-brand-light dark:bg-purple-950 text-brand-deep dark:text-purple-200 text-[10px]">Smoke-Free</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 1: HOW FLATMATE WORKS -->
+      <div id="how-it-works" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <span class="text-xs font-bold uppercase tracking-widest text-brand-primary">Thoughtful Matching Workflow</span>
+          <h2 class="font-heading text-3xl sm:text-4xl font-extrabold mt-2">How Flatmate Works</h2>
+          <p class="text-sm sm:text-base text-brand-muted dark:text-slate-300 mt-3">
+            Designed to reduce everyday living friction through transparent lifestyle alignment and consent-first communication.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="p-6 rounded-3xl bg-brand-light/70 dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder space-y-3">
+            <div class="w-10 h-10 rounded-2xl bg-brand-primary text-white font-bold flex items-center justify-center">01</div>
+            <h3 class="font-heading text-lg font-bold">7-Step Lifestyle Profile</h3>
+            <p class="text-xs sm:text-sm text-brand-muted dark:text-slate-300 leading-relaxed">Define your sleep schedule, food & cooking preferences, cleanliness standards, budget, and non-negotiable rules.</p>
+          </div>
+          <div class="p-6 rounded-3xl bg-brand-light/70 dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder space-y-3">
+            <div class="w-10 h-10 rounded-2xl bg-brand-primary text-white font-bold flex items-center justify-center">02</div>
+            <h3 class="font-heading text-lg font-bold">Explainable Compatibility</h3>
+            <p class="text-xs sm:text-sm text-brand-muted dark:text-slate-300 leading-relaxed">Inspect exact category breakdowns—why you match, shared habits, and topics to discuss before moving in.</p>
+          </div>
+          <div class="p-6 rounded-3xl bg-brand-light/70 dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder space-y-3">
+            <div class="w-10 h-10 rounded-2xl bg-brand-primary text-white font-bold flex items-center justify-center">03</div>
+            <h3 class="font-heading text-lg font-bold">Solo, Group & Room Discovery</h3>
+            <p class="text-xs sm:text-sm text-brand-muted dark:text-slate-300 leading-relaxed">Connect 1-on-1, join an existing roommate group, or apply directly to multi-photo rooms posted by hosts.</p>
+          </div>
+          <div class="p-6 rounded-3xl bg-brand-light/70 dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder space-y-3">
+            <div class="w-10 h-10 rounded-2xl bg-brand-primary text-white font-bold flex items-center justify-center">04</div>
+            <h3 class="font-heading text-lg font-bold">Mutual-Consent Contact</h3>
+            <p class="text-xs sm:text-sm text-brand-muted dark:text-slate-300 leading-relaxed">Message safely in-app without exposing your mobile number until both parties explicitly approve.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: DISCOVER COMPATIBLE FLATMATES PREVIEW -->
+      <div class="py-16 px-4 sm:px-6 lg:px-8 bg-brand-light/50 dark:bg-brand-darkCard/40 border-y border-purple-100 dark:border-brand-darkBorder">
+        <div class="max-w-7xl mx-auto">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-brand-primary">Live Weighted Compatibility Engine</span>
+              <h2 class="font-heading text-3xl sm:text-4xl font-extrabold mt-1">Discover Compatible Flatmates</h2>
+              <p class="text-xs sm:text-sm text-brand-muted mt-1">Calculated deterministically across Location (25%), Budget (25%), Cleanliness (20%), Food (15%), and Lifestyle (15%).</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="openOnboardingModal()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-brand-darkCard border border-purple-200 dark:border-brand-darkBorder text-xs font-semibold text-brand-primary hover:bg-brand-soft transition">
+                Customize My 7-Step Profile
+              </button>
+              <button onclick="navigate('flatmates')" class="px-5 py-2.5 rounded-xl bg-brand-primary text-white text-xs sm:text-sm font-semibold hover:bg-brand-deep transition">
+                View All Flatmates →
+              </button>
+            </div>
+          </div>
+          <div id="landing-flatmates-preview" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+      </div>
+
+      <!-- SECTION 3: INDIVIDUAL & GROUP MATCHING EXPLAINER -->
+      <div class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="mb-10">
+          <span class="text-xs font-bold uppercase tracking-widest text-brand-primary">Flexible Living Formations</span>
+          <h2 class="font-heading text-3xl sm:text-4xl font-extrabold mt-1">Individual & Group Matching</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="p-6 rounded-3xl bg-white dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder shadow-soft space-y-3">
+            <span class="px-3 py-1 rounded-full bg-brand-soft dark:bg-purple-950 text-brand-primary text-xs font-bold">1-to-1 Matching</span>
+            <h3 class="font-heading text-xl font-bold">Find a Co-Tenant</h3>
+            <p class="text-xs sm:text-sm text-brand-muted dark:text-slate-300 leading-relaxed">Team up with one compatible student or professional relocating to the same neighborhood to rent a 2BHK together.</p>
+            <button onclick="navigate('flatmates')" class="text-xs font-bold text-brand-primary hover:underline">Explore 1-on-1 Matches →</button>
+          </div>
+          <div class="p-6 rounded-3xl bg-white dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder shadow-soft space-y-3">
+            <span class="px-3 py-1 rounded-full bg-brand-soft dark:bg-purple-950 text-brand-primary text-xs font-bold">1-to-Group Matching</span>
+            <h3 class="font-heading text-xl font-bold">Join an Existing Group</h3>
+            <p class="text-xs sm:text-sm text-brand-muted dark:text-slate-300 leading-relaxed">See pairwise compatibility with every existing member—including the lowest member score—before requesting to fill an open room.</p>
+            <button onclick="navigate('groups')" class="text-xs font-bold text-brand-primary hover:underline">Browse Open Groups →</button>
+          </div>
+          <div class="p-6 rounded-3xl bg-white dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder shadow-soft space-y-3">
+            <span class="px-3 py-1 rounded-full bg-brand-soft dark:bg-purple-950 text-brand-primary text-xs font-bold">Group-to-Group & Hosts</span>
+            <h3 class="font-heading text-xl font-bold">Form Your Own Crew</h3>
+            <p class="text-xs sm:text-sm text-brand-muted dark:text-slate-300 leading-relaxed">Create a roommate group, set collective budget and approval rules, and apply directly to 3BHK/4BHK listings.</p>
+            <button onclick="openModal('create-group-modal')" class="text-xs font-bold text-brand-primary hover:underline">Create a Roommate Group →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 4: EXPLORE POPULAR INDIAN CITIES -->
+      <div class="py-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="mb-8">
+          <span class="text-xs font-bold uppercase tracking-widest text-brand-primary">Pan-India Coverage</span>
+          <h2 class="font-heading text-3xl sm:text-4xl font-extrabold mt-1">Explore Popular Indian Cities</h2>
+          <p class="text-sm text-brand-muted mt-1">Click any city to filter flatmates, groups, and shared rooms in that location.</p>
+        </div>
+        <div id="popular-cities-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4"></div>
+      </div>
+
+      <!-- SECTION 5: INTERACTIVE LIFESTYLE COMPATIBILITY SANDBOX -->
+      <div class="py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-brand-light via-brand-soft/60 to-white dark:from-brand-darkCard dark:via-[#1B1638] dark:to-brand-darkBg border-y border-purple-100 dark:border-brand-darkBorder">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-6 space-y-4">
+            <span class="text-xs font-bold uppercase tracking-widest text-brand-primary">Interactive Sandbox</span>
+            <h2 class="font-heading text-3xl sm:text-4xl font-extrabold">Test the Weighted Compatibility Engine Live</h2>
+            <p class="text-sm text-brand-muted dark:text-slate-300 leading-relaxed">
+              Adjust your preferred city, monthly budget, food preference, and sleep rhythm below to watch how Flatmate scores and ranks Ananya Nair in real time.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+              <div>
+                <label class="block text-xs font-bold mb-1">Your Preferred City</label>
+                <select id="sandbox-city" onchange="updateSandboxPreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-brand-darkBg border border-purple-200 dark:border-brand-darkBorder text-sm">
+                  <option value="Bengaluru">Bengaluru (Same as Ananya)</option>
+                  <option value="Hyderabad">Hyderabad</option>
+                  <option value="Pune">Pune</option>
+                  <option value="Mumbai">Mumbai</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">Your Max Budget: <span id="sandbox-budget-lbl" class="text-brand-primary">₹19,000</span></label>
+                <input id="sandbox-budget" type="range" min="10000" max="35000" step="1000" value="19000" oninput="updateSandboxPreview()" class="w-full accent-brand-primary mt-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">Your Food Habit</label>
+                <select id="sandbox-food" onchange="updateSandboxPreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-brand-darkBg border border-purple-200 dark:border-brand-darkBorder text-sm">
+                  <option value="Vegetarian">Vegetarian</option>
+                  <option value="Eggetarian">Eggetarian</option>
+                  <option value="Non-Vegetarian">Non-Vegetarian</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">Your Sleep Rhythm</label>
+                <select id="sandbox-sleep" onchange="updateSandboxPreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-brand-darkBg border border-purple-200 dark:border-brand-darkBorder text-sm">
+                  <option value="Early Bird">Early Bird</option>
+                  <option value="Night Owl">Night Owl</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div id="sandbox-result-card" class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-brand-darkCard border border-purple-200 dark:border-brand-darkBorder shadow-card"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 6: SAFETY & PRIVACY PILLARS -->
+      <div class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-brand-primary">Privacy & Trust Architecture</span>
+            <h2 class="font-heading text-3xl sm:text-4xl font-extrabold mt-1">Safety Built Into Every Interaction</h2>
+          </div>
+          <button onclick="navigate('safety')" class="px-5 py-2.5 rounded-xl bg-brand-soft dark:bg-purple-950 text-brand-deep dark:text-purple-200 text-xs sm:text-sm font-semibold">
+            Visit Safety & Trust Center →
+          </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="p-6 rounded-3xl bg-brand-light/60 dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder space-y-2.5">
+            <i data-lucide="lock" class="w-6 h-6 text-brand-primary"></i>
+            <h3 class="font-heading text-lg font-bold">Mutual Phone-Sharing Consent</h3>
+            <p class="text-xs sm:text-sm text-brand-muted dark:text-slate-300">Your phone number is never automatically exposed after matching. Both users must explicitly approve contact sharing inside chat.</p>
+          </div>
+          <div class="p-6 rounded-3xl bg-brand-light/60 dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder space-y-2.5">
+            <i data-lucide="map-pin-off" class="w-6 h-6 text-brand-primary"></i>
+            <h3 class="font-heading text-lg font-bold">Approximate Locality Masking</h3>
+            <p class="text-xs sm:text-sm text-brand-muted dark:text-slate-300">Public room listings display approximate neighborhoods rather than exact flat numbers or street addresses.</p>
+          </div>
+          <div class="p-6 rounded-3xl bg-brand-light/60 dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder space-y-2.5">
+            <i data-lucide="shield-alert" class="w-6 h-6 text-brand-primary"></i>
+            <h3 class="font-heading text-lg font-bold">Transparent Verification</h3>
+            <p class="text-xs sm:text-sm text-brand-muted dark:text-slate-300">Badges clearly state whether Email OTP or Phone OTP was verified—and never claim verification guarantees personal safety.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 7: SHARED ACCOMMODATION DISCOVERY PREVIEW -->
+      <div class="py-16 px-4 sm:px-6 lg:px-8 bg-brand-light/40 dark:bg-brand-darkCard/30 border-t border-purple-100 dark:border-brand-darkBorder">
+        <div class="max-w-7xl mx-auto">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-brand-primary">Multi-Photo Room Galleries</span>
+              <h2 class="font-heading text-3xl sm:text-4xl font-extrabold mt-1">Available Rooms & Shared Flats</h2>
+            </div>
+            <div class="flex gap-3">
+              <button onclick="openAuthModal('owner', 'login')" class="px-4 py-2.5 rounded-xl bg-white dark:bg-brand-darkCard border border-purple-200 dark:border-brand-darkBorder text-xs font-semibold text-brand-primary hover:bg-brand-soft transition">
+                + Post Your Room (Owner)
+              </button>
+              <button onclick="navigate('rooms')" class="px-5 py-2.5 rounded-xl bg-brand-primary text-white text-xs sm:text-sm font-semibold hover:bg-brand-deep transition">
+                Explore All Rooms →
+              </button>
+            </div>
+          </div>
+          <div id="landing-rooms-preview" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+        </div>
+      </div>
+
+      <!-- SECTION 8: FAQ ACCORDION -->
+      <div class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+        <div class="text-center mb-10">
+          <span class="text-xs font-bold uppercase tracking-widest text-brand-primary">Clear Answers</span>
+          <h2 class="font-heading text-3xl sm:text-4xl font-extrabold mt-2">Frequently Asked Questions</h2>
+        </div>
+        <div id="faq-accordion" class="space-y-3"></div>
+      </div>
+
+      <!-- SECTION 9: FINAL CALL TO ACTION BANNER -->
+      <div class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto mb-12">
+        <div class="p-8 sm:p-12 rounded-[2.25rem] bg-gradient-to-r from-brand-primary to-brand-deep text-white shadow-glow flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <h2 class="font-heading text-3xl sm:text-4xl font-extrabold">Ready to find your people and feel at home?</h2>
+            <p class="text-sm sm:text-base text-purple-100">Create your free 18+ profile, customize your 7-step lifestyle preferences, and connect safely without sharing your phone number.</p>
+          </div>
+          <div class="flex flex-wrap gap-3 shrink-0">
+            <button onclick="openAuthModal('seeker', 'register')" class="px-6 py-3.5 rounded-2xl bg-white text-brand-deep font-bold text-sm hover:bg-brand-light transition">
+              Create Free Account
+            </button>
+            <button onclick="navigate('flatmates')" class="px-6 py-3.5 rounded-2xl bg-white/15 border border-white/25 text-white font-semibold text-sm hover:bg-white/25 transition">
+              Browse Flatmates
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: FIND FLATMATES DIRECTORY                                    -->
+    <!-- =================================================================== -->
+    <section id="route-flatmates" class="app-route hidden animate-view py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-brand-primary">Weighted Lifestyle & Housing Matching</span>
+          <h1 class="font-heading text-3xl sm:text-4xl font-extrabold mt-1">Find Compatible Flatmates</h1>
+          <p class="text-xs sm:text-sm text-brand-muted mt-1">
+            Comparing against <strong id="active-pref-label" class="text-brand-ink dark:text-white">Your Lifestyle Profile</strong>.
+            <button onclick="openOnboardingModal()" class="text-brand-primary font-semibold hover:underline ml-1">Edit 7-Step Preferences</button>
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="fm-sort" onchange="renderFlatmatesDirectory()" class="px-3.5 py-2 rounded-xl bg-brand-light dark:bg-brand-darkCard border border-purple-200 dark:border-brand-darkBorder text-xs sm:text-sm font-medium">
+            <option value="compatibility">Sort: Highest Compatibility</option>
+            <option value="budget-asc">Sort: Lowest Monthly Budget</option>
+            <option value="movein">Sort: Earliest Move-In Date</option>
+          </select>
+
+          <div class="inline-flex rounded-xl bg-brand-light dark:bg-brand-darkCard p-1 border border-purple-100 dark:border-brand-darkBorder">
+            <button id="btn-grid-view" onclick="setFlatmateView('grid')" class="px-3 py-1.5 rounded-lg bg-white dark:bg-brand-darkBg text-xs font-semibold shadow-xs">Grid</button>
+            <button id="btn-list-view" onclick="setFlatmateView('list')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-brand-muted">List</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Panel -->
+      <div class="p-4 sm:p-5 rounded-3xl bg-brand-light/70 dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder mb-8 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-brand-muted mb-1">City</label>
+          <select id="fm-city" onchange="renderFlatmatesDirectory()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-brand-darkBg border border-purple-100 dark:border-brand-darkBorder text-xs font-medium">
+            <option value="All">All Cities</option>
+            <option value="Bengaluru">Bengaluru</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="Pune">Pune</option>
+            <option value="Delhi NCR">Delhi NCR</option>
+            <option value="Gurugram">Gurugram</option>
+            <option value="Noida">Noida</option>
+            <option value="Chennai">Chennai</option>
+            <option value="Kolkata">Kolkata</option>
+            <option value="Ahmedabad">Ahmedabad</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-brand-muted mb-1">Max Budget</label>
+          <select id="fm-budget" onchange="renderFlatmatesDirectory()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-brand-darkBg border border-purple-100 dark:border-brand-darkBorder text-xs font-medium">
+            <option value="50000">Any Budget</option>
+            <option value="12000">≤ ₹12,000</option>
+            <option value="18000">≤ ₹18,000</option>
+            <option value="25000">≤ ₹25,000</option>
+            <option value="35000">≤ ₹35,000</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-brand-muted mb-1">Occupation</label>
+          <select id="fm-occ" onchange="renderFlatmatesDirectory()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-brand-darkBg border border-purple-100 dark:border-brand-darkBorder text-xs font-medium">
+            <option value="All">All Roles</option>
+            <option value="Working Professional">Working Professional</option>
+            <option value="Student">Student / Intern</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-brand-muted mb-1">Food Habits</label>
+          <select id="fm-food" onchange="renderFlatmatesDirectory()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-brand-darkBg border border-purple-100 dark:border-brand-darkBorder text-xs font-medium">
+            <option value="All">Any Food Habit</option>
+            <option value="Vegetarian">Vegetarian</option>
+            <option value="Eggetarian">Eggetarian</option>
+            <option value="Non-Vegetarian">Non-Vegetarian</option>
+            <option value="Vegan">Vegan</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-brand-muted mb-1">Sleep Rhythm</label>
+          <select id="fm-sleep" onchange="renderFlatmatesDirectory()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-brand-darkBg border border-purple-100 dark:border-brand-darkBorder text-xs font-medium">
+            <option value="All">Any Schedule</option>
+            <option value="Early Bird">Early Bird</option>
+            <option value="Night Owl">Night Owl</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-brand-muted mb-1">Smoking</label>
+          <select id="fm-smoke" onchange="renderFlatmatesDirectory()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-brand-darkBg border border-purple-100 dark:border-brand-darkBorder text-xs font-medium">
+            <option value="All">Any Preference</option>
+            <option value="Non-Smoker">Non-Smoker</option>
+            <option value="Occasional">Occasional</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col justify-end">
+          <button onclick="resetFlatmateFilters()" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-brand-darkBg hover:bg-brand-soft text-brand-primary border border-purple-200 dark:border-brand-darkBorder text-xs font-semibold transition">
+            Reset Filters
+          </button>
+        </div>
+      </div>
+
+      <div id="flatmates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: FIND GROUPS & GROUP MATCHING SYSTEM                         -->
+    <!-- =================================================================== -->
+    <section id="route-groups" class="app-route hidden animate-view py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-brand-primary">Pairwise Multi-Member Scoring</span>
+          <h1 class="font-heading text-3xl sm:text-4xl font-extrabold mt-1">Discover Roommate Groups</h1>
+          <p class="text-xs sm:text-sm text-brand-muted mt-1">
+            Group compatibility evaluates every member pairwise and transparently surfaces the lowest member score so conflicts are never hidden.
+          </p>
+        </div>
+        <button onclick="openModal('create-group-modal')" class="px-5 py-3 rounded-2xl bg-brand-primary hover:bg-brand-deep text-white text-xs sm:text-sm font-semibold shadow-glow transition self-start sm:self-auto">
+          + Create New Group
+        </button>
+      </div>
+
+      <div id="groups-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: EXPLORE ROOMS WITH MULTI-PHOTO GALLERIES                    -->
+    <!-- =================================================================== -->
+    <section id="route-rooms" class="app-route hidden animate-view py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-brand-primary">Verified Multi-Photo Galleries • Approximate Locality Privacy</span>
+          <h1 class="font-heading text-3xl sm:text-4xl font-extrabold mt-1">Explore Rooms & Shared Flats</h1>
+          <p class="text-xs sm:text-sm text-brand-muted mt-1">
+            Switch between interior photos on any card, open full photo galleries, or log in as a Room Owner to list your property.
+          </p>
+        </div>
+        <button onclick="handleRoomOwnerCTA()" class="px-5 py-3 rounded-2xl bg-brand-primary hover:bg-brand-deep text-white text-xs sm:text-sm font-semibold shadow-glow transition self-start sm:self-auto flex items-center gap-2">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>List Your Room / Owner Portal</span>
+        </button>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-brand-light/70 dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder mb-8 flex flex-wrap items-center gap-3">
+        <select id="rm-filter-city" onchange="renderRoomsDirectory()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-brand-darkBg border border-purple-100 dark:border-brand-darkBorder text-xs font-medium">
+          <option value="All">All Cities</option>
+          <option value="Bengaluru">Bengaluru</option>
+          <option value="Hyderabad">Hyderabad</option>
+          <option value="Mumbai">Mumbai</option>
+          <option value="Pune">Pune</option>
+          <option value="Gurugram">Gurugram</option>
+          <option value="Delhi NCR">Delhi NCR</option>
+        </select>
+        <select id="rm-filter-furnishing" onchange="renderRoomsDirectory()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-brand-darkBg border border-purple-100 dark:border-brand-darkBorder text-xs font-medium">
+          <option value="All">Any Furnishing</option>
+          <option value="Fully Furnished">Fully Furnished</option>
+          <option value="Semi-Furnished">Semi-Furnished</option>
+        </select>
+        <select id="rm-filter-occupancy" onchange="renderRoomsDirectory()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-brand-darkBg border border-purple-100 dark:border-brand-darkBorder text-xs font-medium">
+          <option value="All">Any Occupancy</option>
+          <option value="Private Room">Private Room</option>
+          <option value="Twin Sharing">Twin Sharing</option>
+        </select>
+      </div>
+
+      <div id="rooms-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 5: ROOM OWNER / PROPERTY HOST PORTAL                           -->
+    <!-- =================================================================== -->
+    <section id="route-owner-portal" class="app-route hidden animate-view py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
+      <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-brand-primary to-brand-deep text-white shadow-glow flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider">Room Owner & Property Host Studio</span>
+          <h1 id="owner-portal-heading" class="font-heading text-2xl sm:text-3xl font-extrabold mt-2">Manage Listings, Tenant Requests & Chats</h1>
+          <p class="text-xs sm:text-sm text-purple-100 mt-1">Post rooms with multiple interior photos, review applicant compatibility, select your ideal tenant, and chat safely.</p>
+        </div>
+        <button onclick="openModal('post-room-modal')" class="px-5 py-3 rounded-2xl bg-white text-brand-deep font-bold text-xs sm:text-sm hover:bg-brand-light transition shrink-0">
+          + Post New Room With Photos
+        </button>
+      </div>
+
+      <!-- Incoming Tenant Applications Queue -->
+      <div class="p-6 rounded-3xl bg-white dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-heading text-xl font-bold">Incoming Tenant Applications</h2>
+            <p class="text-xs text-brand-muted">Review lifestyle compatibility, select/approve the best applicant, or open a direct chat.</p>
+          </div>
+          <span id="owner-req-badge" class="px-3 py-1 rounded-full bg-brand-soft dark:bg-purple-950 text-brand-primary text-xs font-bold">3 Requests</span>
+        </div>
+        <div id="owner-requests-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Published Room Listings -->
+      <div class="p-6 rounded-3xl bg-white dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder space-y-4">
+        <h2 class="font-heading text-xl font-bold">Published Room Listings</h2>
+        <div id="owner-listings-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 6: SEEKER DASHBOARD & SETTINGS                                 -->
+    <!-- =================================================================== -->
+    <section id="route-dashboard" class="app-route hidden animate-view py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
+      <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-brand-light to-white dark:from-brand-darkCard dark:to-brand-darkBg border border-purple-100 dark:border-brand-darkBorder flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="flex items-center gap-4">
+          <div class="relative w-16 h-16 flex items-center justify-center">
+            <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+              <circle cx="32" cy="32" r="26" stroke="#EDE9FE" stroke-width="6" fill="none" />
+              <circle cx="32" cy="32" r="26" stroke="#7C3AED" stroke-width="6" stroke-dasharray="163" stroke-dashoffset="24" stroke-linecap="round" fill="none" />
+            </svg>
+            <span class="absolute font-heading text-xs font-extrabold text-brand-primary">85%</span>
+          </div>
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-brand-primary">Personal Flatmate Workspace</span>
+            <h1 id="seeker-welcome-heading" class="font-heading text-2xl sm:text-3xl font-extrabold mt-0.5">Welcome to your Flatmate Hub</h1>
+            <p class="text-xs sm:text-sm text-brand-muted">Manage your 7-step preferences, connection requests, saved profiles, and DPDP privacy controls.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="openOnboardingModal()" class="px-5 py-2.5 rounded-xl bg-brand-primary text-white text-xs sm:text-sm font-semibold shadow-soft">
+            Edit 7-Step Preferences
+          </button>
+          <button onclick="downloadPersonalDataJSON()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-brand-darkBg border border-purple-200 dark:border-brand-darkBorder text-xs font-semibold text-brand-primary">
+            ↓ Export My Data (JSON)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="p-6 rounded-3xl bg-white dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder space-y-4">
+          <h2 class="font-heading text-lg font-bold">Pending Connection Requests</h2>
+          <div id="seeker-requests-list" class="space-y-3"></div>
+        </div>
+        <div class="p-6 rounded-3xl bg-white dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder space-y-4">
+          <h2 class="font-heading text-lg font-bold">Saved Flatmates & Shortlisted Rooms</h2>
+          <div id="seeker-saved-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 7: SECURE MESSAGING & MUTUAL PHONE SHARE CONSENT               -->
+    <!-- =================================================================== -->
+    <section id="route-messages" class="app-route hidden animate-view py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="rounded-3xl bg-white dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder shadow-card overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[580px]">
+        
+        <!-- Left Conversations List -->
+        <div class="md:col-span-4 border-b md:border-b-0 md:border-r border-purple-100 dark:border-brand-darkBorder flex flex-col">
+          <div class="p-4 border-b border-purple-100 dark:border-brand-darkBorder">
+            <h2 class="font-heading text-lg font-bold">Secure Messages</h2>
+            <input id="chat-search" type="text" oninput="renderChatSidebar()" placeholder="Search flatmates, groups, or hosts..." class="mt-2.5 w-full px-3.5 py-2 rounded-xl bg-brand-light dark:bg-brand-darkBg text-xs focus:outline-none" />
+          </div>
+          <div id="chat-sidebar-list" class="divide-y divide-purple-50 dark:divide-brand-darkBorder overflow-y-auto flex-1"></div>
+        </div>
+
+        <!-- Right Active Conversation -->
+        <div class="md:col-span-8 flex flex-col justify-between bg-brand-light/25 dark:bg-brand-darkBg/40">
+          <div id="chat-header-bar" class="p-4 bg-white dark:bg-brand-darkCard border-b border-purple-100 dark:border-brand-darkBorder flex flex-wrap items-center justify-between gap-3"></div>
+
+          <!-- Mutual Phone-Sharing Consent Banner -->
+          <div id="chat-phone-consent-bar" class="px-4 py-2.5 bg-brand-soft/85 dark:bg-purple-950/70 border-b border-purple-200 dark:border-purple-800 text-xs flex flex-wrap items-center justify-between gap-2"></div>
+
+          <div id="chat-feed" class="p-4 sm:p-6 space-y-3 overflow-y-auto flex-1 max-h-[360px]"></div>
+
+          <!-- Quick Emoji Bar & Input -->
+          <div class="bg-white dark:bg-brand-darkCard border-t border-purple-100 dark:border-brand-darkBorder p-3 sm:p-4 space-y-2">
+            <div class="flex items-center gap-2 text-xs text-brand-muted">
+              <span>Quick reactions:</span>
+              <button type="button" onclick="appendChatEmoji('👋')" class="hover:scale-110 transition">👋</button>
+              <button type="button" onclick="appendChatEmoji('🏠')" class="hover:scale-110 transition">🏠</button>
+              <button type="button" onclick="appendChatEmoji('☕')" class="hover:scale-110 transition">☕</button>
+              <button type="button" onclick="appendChatEmoji('✅')" class="hover:scale-110 transition">✅</button>
+              <button type="button" onclick="appendChatEmoji('📅')" class="hover:scale-110 transition">📅</button>
+            </div>
+            <form onsubmit="handleSendMessage(event)" class="flex items-center gap-2.5">
+              <input id="chat-input" type="text" required placeholder="Type a secure message (phone number stays private until mutual consent)..." class="flex-1 px-4 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary" />
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-primary hover:bg-brand-deep text-white text-sm font-semibold transition">
+                Send
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 8: SAFETY & TRUST CENTER                                       -->
+    <!-- =================================================================== -->
+    <section id="route-safety" class="app-route hidden animate-view py-10 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-8">
+      <div class="p-8 rounded-3xl bg-gradient-to-br from-brand-soft to-white dark:from-brand-darkCard dark:to-brand-darkBg border border-purple-200 dark:border-brand-darkBorder space-y-3">
+        <span class="text-xs font-bold uppercase tracking-widest text-brand-primary">Safety & Trust by Design</span>
+        <h1 class="font-heading text-3xl sm:text-4xl font-extrabold">Flatmate Safety & Trust Center</h1>
+        <p class="text-sm text-brand-muted dark:text-slate-300 leading-relaxed">
+          Verification badges accurately reflect completed checks (Email OTP or Phone OTP) and never guarantee personal safety. Always follow safe meeting and rental verification practices.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="p-6 rounded-3xl bg-white dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder space-y-3">
+          <h3 class="font-heading text-lg font-bold">Safe Meeting & Rental Checklist</h3>
+          <ul class="space-y-2 text-xs sm:text-sm text-brand-muted dark:text-slate-300 list-disc pl-5">
+            <li>Meet prospective flatmates or room hosts in a public café or daytime co-working space first.</li>
+            <li>Keep conversations inside Flatmate until you feel comfortable granting mutual phone-share consent.</li>
+            <li>Never transfer token money or security deposits before visiting the flat in person and verifying lease papers.</li>
+          </ul>
+        </div>
+        <div class="p-6 rounded-3xl bg-white dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder space-y-3">
+          <h3 class="font-heading text-lg font-bold">Emergency Helplines (India)</h3>
+          <div class="space-y-2 text-xs sm:text-sm">
+            <div class="p-3 rounded-xl bg-brand-light dark:bg-brand-darkBg flex justify-between"><span>National Emergency Response</span><strong class="text-brand-primary">112</strong></div>
+            <div class="p-3 rounded-xl bg-brand-light dark:bg-brand-darkBg flex justify-between"><span>Women Helpline (All India)</span><strong class="text-brand-primary">1091</strong></div>
+            <div class="p-3 rounded-xl bg-brand-light dark:bg-brand-darkBg flex justify-between"><span>National Cyber Crime & Fraud</span><strong class="text-brand-primary">1930</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 9: STRICTLY PRIVATE ADMIN CONSOLE                              -->
+    <!-- Visible ONLY to joduvyshnavi@gmail.com or 6300195078                -->
+    <!-- =================================================================== -->
+    <section id="route-admin" class="app-route hidden animate-view py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
+      <div id="admin-protected-content" class="hidden space-y-8">
+        <div class="p-6 sm:p-8 rounded-3xl bg-brand-ink text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold">Authorized Super Admin Session</span>
+            <h1 class="font-heading text-2xl sm:text-3xl font-extrabold mt-2">Flatmate Governance, Moderation & Audit Console</h1>
+            <p id="admin-identity-subtitle" class="text-xs text-slate-300 mt-1">Authenticated Administrator</p>
+          </div>
+          <button onclick="navigate('landing')" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold">Back to Platform</button>
+        </div>
+
+        <!-- Live Platform Metrics -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-5 rounded-2xl bg-white dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder">
+            <p class="text-xs text-brand-muted">Active Seeker Profiles</p>
+            <p id="adm-count-users" class="font-heading text-3xl font-extrabold text-brand-primary mt-1">8</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder">
+            <p class="text-xs text-brand-muted">Active Roommate Groups</p>
+            <p id="adm-count-groups" class="font-heading text-3xl font-extrabold mt-1">3</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder">
+            <p class="text-xs text-brand-muted">Published Shared Rooms</p>
+            <p id="adm-count-rooms" class="font-heading text-3xl font-extrabold mt-1">4</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder">
+            <p class="text-xs text-brand-muted">Safety Reports Queue</p>
+            <p id="adm-count-reports" class="font-heading text-3xl font-extrabold text-brand-warning mt-1">1</p>
+          </div>
+        </div>
+
+        <!-- Room Listings Moderation -->
+        <div class="p-6 rounded-3xl bg-white dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder space-y-4">
+          <h2 class="font-heading text-lg font-bold">Manage Published Room Listings</h2>
+          <div id="admin-rooms-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Safety Reports & Feature Flags -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="p-6 rounded-3xl bg-white dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder space-y-4">
+            <h2 class="font-heading text-lg font-bold">Audited Safety Reports Queue</h2>
+            <div id="admin-reports-list" class="space-y-3"></div>
+          </div>
+          <div class="p-6 rounded-3xl bg-brand-light/70 dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder space-y-4">
+            <h2 class="font-heading text-lg font-bold">Monetization Feature Flags (Disabled by Default)</h2>
+            <div class="space-y-2.5 text-xs">
+              <label class="p-3.5 rounded-xl bg-white dark:bg-brand-darkBg flex items-center justify-between">
+                <span>Featured Room Listing Boosts</span>
+                <input type="checkbox" onchange="showToast('Audit log updated: Featured Boosts flag toggled.', 'info')" class="accent-brand-primary w-4 h-4" />
+              </label>
+              <label class="p-3.5 rounded-xl bg-white dark:bg-brand-darkBg flex items-center justify-between">
+                <span>Corporate Relocation Portal</span>
+                <input type="checkbox" onchange="showToast('Audit log updated: Corporate Relocation flag toggled.', 'info')" class="accent-brand-primary w-4 h-4" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav aria-label="Mobile Navigation" class="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-brand-darkCard/95 backdrop-blur-lg border-t border-purple-100 dark:border-brand-darkBorder px-2 py-2 grid grid-cols-5 text-[11px] font-medium">
+    <button onclick="navigate('landing')" class="flex flex-col items-center gap-0.5 text-brand-muted hover:text-brand-primary"><span>🏠</span><span>Home</span></button>
+    <button onclick="navigate('flatmates')" class="flex flex-col items-center gap-0.5 text-brand-muted hover:text-brand-primary"><span>💜</span><span>Flatmates</span></button>
+    <button onclick="navigate('groups')" class="flex flex-col items-center gap-0.5 text-brand-muted hover:text-brand-primary"><span>👥</span><span>Groups</span></button>
+    <button onclick="navigate('rooms')" class="flex flex-col items-center gap-0.5 text-brand-muted hover:text-brand-primary"><span>🛋️</span><span>Rooms</span></button>
+    <button id="mobile-admin-tab" onclick="navigate('admin')" class="hidden flex-col items-center gap-0.5 text-amber-600 font-bold"><span>🛡️</span><span>Admin</span></button>
+    <button id="mobile-profile-tab" onclick="openActiveWorkspace()" class="flex flex-col items-center gap-0.5 text-brand-muted hover:text-brand-primary"><span>👤</span><span>Portal</span></button>
+  </nav>
+
+  <!-- SECTION 10: PROFESSIONAL MULTI-COLUMN FOOTER -->
+  <footer id="about-footer" class="bg-brand-light/60 dark:bg-brand-darkCard border-t border-purple-100 dark:border-brand-darkBorder">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-12 gap-8">
+      <div class="md:col-span-5 space-y-3">
+        <span class="font-heading text-xl font-extrabold text-brand-ink dark:text-white">Flatmate</span>
+        <p class="text-xs sm:text-sm text-brand-muted max-w-sm leading-relaxed">
+          Find your people. Find your place. Feel at home. Privacy-first roommate, group, and shared accommodation discovery across India.
+        </p>
+      </div>
+      <div class="md:col-span-4 space-y-2 text-xs sm:text-sm">
+        <p class="font-heading font-bold">Platform</p>
+        <div class="flex flex-col gap-1.5 text-brand-muted">
+          <button onclick="navigate('flatmates')" class="text-left hover:text-brand-primary">Find Flatmates</button>
+          <button onclick="navigate('groups')" class="text-left hover:text-brand-primary">Find Roommate Groups</button>
+          <button onclick="navigate('rooms')" class="text-left hover:text-brand-primary">Explore Shared Rooms</button>
+          <button onclick="openAuthModal('owner', 'login')" class="text-left hover:text-brand-primary">Room Owner Portal</button>
+        </div>
+      </div>
+      <div class="md:col-span-3 space-y-2 text-xs sm:text-sm">
+        <p class="font-heading font-bold">Trust, Safety & Legal</p>
+        <div class="flex flex-col gap-1.5 text-brand-muted">
+          <button onclick="navigate('safety')" class="text-left hover:text-brand-primary">Safety & Trust Center</button>
+          <button onclick="showToast('Community Guidelines: Respectful communication, honest listings, and zero harassment.', 'info')" class="text-left hover:text-brand-primary">Community Guidelines</button>
+          <button onclick="showToast('Privacy Policy: Phone numbers and exact addresses remain hidden until mutual consent.', 'info')" class="text-left hover:text-brand-primary">Privacy Policy & Terms</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: MULTI-ROLE AUTHENTICATION (SEEKER / ROOM OWNER / ADMIN)      -->
+  <!-- ===================================================================== -->
+  <div id="auth-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-brand-ink/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-brand-darkCard rounded-[2rem] max-w-3xl w-full border border-purple-100 dark:border-brand-darkBorder shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 relative">
+      <button onclick="closeModal('auth-modal')" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-brand-light dark:bg-brand-darkBg flex items-center justify-center text-sm font-bold">✕</button>
+
+      <!-- Left Brand Side -->
+      <div class="hidden md:flex md:col-span-5 bg-gradient-to-br from-brand-primary to-brand-deep text-white p-8 flex-col justify-between">
+        <div>
+          <span id="auth-side-badge" class="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold">18+ Verified Community</span>
+          <h3 id="auth-side-title" class="font-heading text-2xl font-extrabold mt-4 leading-snug">Find your people. Find your place.</h3>
+          <p id="auth-side-desc" class="text-xs text-purple-100 mt-2 leading-relaxed">
+            Your mobile number and exact residential address remain strictly private until mutual consent.
+          </p>
+        </div>
+        <div class="p-4 rounded-2xl bg-white/10 border border-white/15 text-xs space-y-2">
+          <p class="font-semibold">Quick Role Previews</p>
+          <div class="flex flex-col gap-1.5">
+            <button type="button" onclick="quickFillDemo('seeker')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-left text-[11px] font-medium">→ Seeker Demo Login</button>
+            <button type="button" onclick="quickFillDemo('owner')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-left text-[11px] font-medium">→ Room Owner Demo Login</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Form Side -->
+      <div class="md:col-span-7 p-6 sm:p-8 space-y-4">
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-brand-light dark:bg-brand-darkBg text-xs font-bold">
+          <button id="role-tab-seeker" onclick="setAuthRole('seeker')" class="py-2 rounded-lg bg-white dark:bg-brand-darkCard shadow-xs">Seeker</button>
+          <button id="role-tab-owner" onclick="setAuthRole('owner')" class="py-2 rounded-lg text-brand-muted">Room Owner</button>
+          <button id="role-tab-admin" onclick="setAuthRole('admin')" class="py-2 rounded-lg text-brand-muted">Admin</button>
+        </div>
+
+        <div id="auth-step-credentials">
+          <div id="auth-mode-toggle" class="flex gap-4 border-b border-purple-100 dark:border-brand-darkBorder pb-2 mb-4 text-xs font-bold">
+            <button id="subtab-login" onclick="setAuthMode('login')" class="text-brand-primary border-b-2 border-brand-primary pb-1">Login</button>
+            <button id="subtab-register" onclick="setAuthMode('register')" class="text-brand-muted pb-1">Create Account (18+)</button>
+          </div>
+
+          <form onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+            <div id="reg-extra-fields" class="hidden space-y-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Full Name</label>
+                <input id="inp-fullname" type="text" placeholder="e.g., Ananya Verma" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Mobile (+91)</label>
+                  <input id="inp-phone" type="tel" placeholder="9876543210" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Date of Birth (18+)</label>
+                  <input id="inp-dob" type="date" value="2000-08-15" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm" />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label id="lbl-identifier" class="block text-xs font-semibold mb-1">Email Address or Mobile Number</label>
+              <input id="inp-identifier" type="text" required placeholder="you@example.com or 10-digit mobile" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm" />
+            </div>
+
+            <div id="password-field-wrap">
+              <div class="flex justify-between items-center mb-1">
+                <label class="text-xs font-semibold">Password</label>
+                <button type="button" onclick="showToast('Password reset OTP can be sent to your verified email address.', 'info')" class="text-[11px] text-brand-primary hover:underline">Forgot password?</button>
+              </div>
+              <input id="inp-password" type="password" placeholder="Enter password" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm" />
+            </div>
+
+            <label id="reg-consent-wrap" class="hidden items-start gap-2 text-xs text-brand-muted">
+              <input id="inp-consent" type="checkbox" class="mt-0.5 accent-brand-primary" />
+              <span>I confirm I am 18+ years old and accept Flatmate's Privacy Policy & Community Guidelines.</span>
+            </label>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-brand-primary hover:bg-brand-deep text-white text-sm font-semibold shadow-glow transition">
+              Send 6-Digit Verification OTP
+            </button>
+          </form>
+        </div>
+
+        <!-- 6-Digit OTP Verification Step -->
+        <div id="auth-step-otp" class="hidden space-y-4">
+          <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-900 dark:text-amber-200">
+            <strong>Preview OTP Notice:</strong> Live SMS/Email provider credentials are not attached in this browser preview. Use code <strong>739204</strong> to verify your session.
+          </div>
+          <h4 class="font-heading text-xl font-bold">Enter 6-Digit OTP</h4>
+          <p class="text-xs text-brand-muted">Sent to <strong id="otp-target-display"></strong> • <span id="otp-timer-lbl" class="text-brand-primary font-semibold">Expires in 02:59</span></p>
+          <input id="inp-otp-code" type="text" maxlength="6" placeholder="739204" class="w-full text-center tracking-[0.5em] text-xl font-bold py-3 rounded-xl bg-brand-light dark:bg-brand-darkBg border border-purple-200" />
+          <div class="flex justify-between text-xs">
+            <span id="otp-attempts-lbl" class="text-brand-muted">3 attempts remaining</span>
+            <button type="button" onclick="document.getElementById('inp-otp-code').value='739204'" class="text-brand-primary font-semibold hover:underline">Auto-Fill 739204</button>
+          </div>
+          <button onclick="verifyOTPAndSignIn()" class="w-full py-3 rounded-xl bg-brand-primary text-white text-sm font-semibold">
+            Verify & Enter Workspace
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: ROOM DETAIL & MULTI-PHOTO GALLERY VIEWER                     -->
+  <!-- ===================================================================== -->
+  <div id="room-detail-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-brand-ink/65 backdrop-blur-sm p-4 overflow-y-auto">
+    <div id="room-detail-content" class="bg-white dark:bg-brand-darkCard rounded-[2rem] max-w-4xl w-full border border-purple-100 dark:border-brand-darkBorder shadow-2xl p-6 sm:p-8 relative my-8"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: POST NEW ROOM WITH MULTIPLE IMAGES (ROOM OWNER PORTAL)       -->
+  <!-- ===================================================================== -->
+  <div id="post-room-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-brand-ink/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-brand-darkCard rounded-[2rem] max-w-2xl w-full border border-purple-100 dark:border-brand-darkBorder shadow-2xl p-6 sm:p-8 relative my-8">
+      <button onclick="closeModal('post-room-modal')" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-brand-light dark:bg-brand-darkBg text-sm font-bold">✕</button>
+      <h3 class="font-heading text-2xl font-bold">Post Available Room With Images</h3>
+      <p class="text-xs text-brand-muted mt-1 mb-5">Upload multiple interior room photos. Exact flat number/street address stays hidden until you approve a tenant.</p>
+
+      <form onsubmit="submitHostRoomListing(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Property Listing Title</label>
+          <input id="host-rm-title" type="text" required placeholder="e.g., Sunlit Master Room with Balcony in 3BHK" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">City</label>
+            <select id="host-rm-city" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm">
+              <option value="Bengaluru">Bengaluru</option>
+              <option value="Hyderabad">Hyderabad</option>
+              <option value="Mumbai">Mumbai</option>
+              <option value="Pune">Pune</option>
+              <option value="Gurugram">Gurugram</option>
+              <option value="Delhi NCR">Delhi NCR</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Approximate Locality</label>
+            <input id="host-rm-locality" type="text" required placeholder="e.g., Kondapur / Gachibowli" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Monthly Rent (₹)</label>
+            <input id="host-rm-rent" type="number" required value="17500" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Deposit (₹)</label>
+            <input id="host-rm-deposit" type="number" required value="35000" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Occupancy</label>
+            <select id="host-rm-occ" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-xs">
+              <option value="Private Room">Private Room</option>
+              <option value="Twin Sharing">Twin Sharing</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Furnishing</label>
+            <select id="host-rm-furn" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-xs">
+              <option value="Fully Furnished">Fully Furnished</option>
+              <option value="Semi-Furnished">Semi-Furnished</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-brand-light/70 dark:bg-brand-darkBg border border-dashed border-brand-primary/50 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs font-bold text-brand-primary">Room Interior Photos (Upload or add sample gallery)</label>
+            <button type="button" onclick="addSamplePresetPhotos()" class="px-3 py-1 rounded-lg bg-brand-soft text-brand-deep text-[11px] font-semibold hover:bg-purple-200 transition">
+              + Add 4 Interior Room Photos
+            </button>
+          </div>
+          <input id="host-rm-files" type="file" accept="image/*" multiple onchange="handleHostPhotoUpload(event)" class="text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-brand-primary file:text-white file:font-semibold" />
+          <div id="host-photo-preview-strip" class="flex gap-2 overflow-x-auto pt-1"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1">House Rules & Amenities</label>
+          <input id="host-rm-rules" type="text" required value="Smoke-free indoors • High-speed Wi-Fi, Attached Washroom & Modular Kitchen included" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1">Optional Room Video Tour Link (YouTube or MP4 URL)</label>
+          <input id="host-rm-video" type="url" placeholder="https://www.youtube.com/watch?v=... or https://.../tour.mp4 (leave blank for live animated tour)" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm" />
+          <p class="text-[11px] text-brand-muted mt-1">If no external video URL is added, Flatmate automatically renders a smooth animated walkthrough preview.</p>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-brand-primary hover:bg-brand-deep text-white text-sm font-semibold shadow-glow">
+          Publish Room Listing
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: PROFILE DETAIL & SIDE-BY-SIDE COMPATIBILITY COMPARISON         -->
+  <!-- ===================================================================== -->
+  <div id="profile-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-brand-ink/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div id="profile-modal-body" class="bg-white dark:bg-brand-darkCard rounded-[2rem] max-w-3xl w-full border border-purple-100 dark:border-brand-darkBorder shadow-2xl p-6 sm:p-8 relative my-8"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: 7-STEP INTELLIGENT ONBOARDING WIZARD                         -->
+  <!-- ===================================================================== -->
+  <div id="onboarding-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-brand-ink/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-brand-darkCard rounded-[2rem] max-w-2xl w-full border border-purple-100 dark:border-brand-darkBorder shadow-2xl p-6 sm:p-8 relative my-8">
+      <button onclick="closeModal('onboarding-modal')" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-brand-light dark:bg-brand-darkBg text-sm font-bold">✕</button>
+      <div class="mb-6">
+        <div class="flex justify-between text-xs font-bold text-brand-primary mb-2">
+          <span id="ob-step-title">Step 1 of 7</span>
+          <span id="ob-step-pct">14%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-brand-light dark:bg-brand-darkBg overflow-hidden">
+          <div id="ob-progress-bar" class="h-full bg-brand-primary transition-all duration-300" style="width: 14%"></div>
+        </div>
+      </div>
+      <div id="ob-step-body" class="min-h-[210px] space-y-4"></div>
+      <div class="flex justify-between pt-6 mt-6 border-t border-purple-100 dark:border-brand-darkBorder">
+        <button onclick="stepOnboarding(-1)" class="px-5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-xs font-semibold">← Back</button>
+        <button id="ob-next-btn" onclick="stepOnboarding(1)" class="px-6 py-2.5 rounded-xl bg-brand-primary text-white text-xs sm:text-sm font-semibold">Save & Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 6: CREATE GROUP MODAL                                           -->
+  <!-- ===================================================================== -->
+  <div id="create-group-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-brand-ink/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-brand-darkCard rounded-[2rem] max-w-lg w-full border border-purple-100 dark:border-brand-darkBorder shadow-2xl p-6 sm:p-8 relative">
+      <button onclick="closeModal('create-group-modal')" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-brand-light dark:bg-brand-darkBg text-sm">✕</button>
+      <h3 class="font-heading text-2xl font-bold mb-1">Create a Roommate Group</h3>
+      <p class="text-xs text-brand-muted mb-5">Form a group to co-lease a 2BHK or 3BHK apartment together.</p>
+      <form onsubmit="submitNewGroup(event)" class="space-y-3.5">
+        <input id="new-grp-name" type="text" required placeholder="Group Name (e.g., Gachibowli 3BHK Tech Trio)" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm" />
+        <div class="grid grid-cols-2 gap-3">
+          <select id="new-grp-city" class="px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm">
+            <option value="Bengaluru">Bengaluru</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="Pune">Pune</option>
+            <option value="Delhi NCR">Delhi NCR</option>
+          </select>
+          <input id="new-grp-loc" type="text" required placeholder="Preferred Locality" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <input id="new-grp-budget" type="number" required value="18000" placeholder="Per-Person Budget (₹)" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm" />
+          <select id="new-grp-slots" class="px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm">
+            <option value="3">Total Size: 3 Flatmates</option>
+            <option value="2">Total Size: 2 Flatmates</option>
+            <option value="4">Total Size: 4 Flatmates</option>
+          </select>
+        </div>
+        <textarea id="new-grp-desc" rows="2" required placeholder="Describe shared habits, cooking style, and move-in plans..." class="w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm"></textarea>
+        <button type="submit" class="w-full py-3 rounded-xl bg-brand-primary text-white text-sm font-semibold">Publish Group</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC: WEIGHTED MATCHING, MULTI-PHOTO ROOMS & ROLE ACCESS  -->
+  <!-- ===================================================================== -->
+  <script>
+    // STRICT ADMIN CREDENTIAL ALLOWLIST
+    const ALLOWED_ADMIN_EMAIL = 'joduvyshnavi@gmail.com';
+    const ALLOWED_ADMIN_PHONE = '6300195078';
+
+    // Curated Interior Room Photographs
+    const SAMPLE_ROOM_PHOTOS = [
+      'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=900&q=80'
+    ];
+
+    const state = {
+      route: 'landing',
+      flatmateView: 'grid',
+      authRole: 'seeker',
+      authMode: 'login',
+      pendingAuth: null,
+      otpAttempts: 3,
+      session: {
+        authenticated: false,
+        role: 'guest',
+        name: 'Guest',
+        identifier: '',
+        isAdmin: false
+      },
+      onboardingStep: 1,
+      userPrefs: {
+        name: 'Aarav Sharma',
+        occupation: 'Working Professional',
+        city: 'Bengaluru',
+        locality: 'HSR Layout',
+        maxBudget: 20000,
+        moveIn: '2027-01-01',
+        food: 'Vegetarian',
+        cooking: 'Cooks Often',
+        sleep: 'Early Bird',
+        smoking: 'Non-Smoker',
+        cleanliness: 'High',
+        pets: 'Pet Friendly',
+        hardNonSmoker: true,
+        hardVegOnly: false
+      },
+      savedProfiles: [1, 3],
+      savedRooms: [101],
+      uploadedHostPhotos: [...SAMPLE_ROOM_PHOTOS.slice(0, 3)],
+      seekerRequests: [
+        { id: 'SR-1', fromId: 2, name: 'Rohan Kulkarni', city: 'Pune', note: 'Relocating to Baner next month—our cleanliness and budget preferences align closely!', status: 'Pending' }
+      ],
+      hostTenantRequests: [
+        { id: 'TR-201', roomId: 101, applicantId: 1, applicantName: 'Ananya Nair', occupation: 'UX Researcher', moveIn: '2027-01-01', budget: 19000, note: 'Looking for a calm, smoke-free private room near HSR Sector 2. Happy to visit this weekend.', status: 'Pending' },
+        { id: 'TR-202', roomId: 102, applicantId: 3, applicantName: 'Meghana Reddy', occupation: 'M.Des Grad Student', moveIn: '2027-01-10', budget: 15500, note: 'Quiet grad student seeking a sunlit room in Gachibowli with shared cook.', status: 'Pending' },
+        { id: 'TR-203', roomId: 101, applicantId: 6, applicantName: 'Priyanka Sharma', occupation: 'Marketing Lead', moveIn: '2027-01-01', budget: 21000, note: 'Work hybrid near ORR, tidy, vegetarian kitchen preferred.', status: 'Pending' }
+      ],
+      reports: [
+        { id: 'RPT-108', target: 'Unverified External Link in Bio', reason: 'Automated spam filter flagged external payment link', status: 'Under Review' }
+      ],
+      notifications: [
+        { id: 1, text: 'Rohan Kulkarni sent you a connection request.', time: '10m ago', unread: true },
+        { id: 2, text: 'New tenant application received on Sunlit Private Bedroom (HSR).', time: '45m ago', unread: true },
+        { id: 3, text: 'Privacy Tip: Keep phone numbers private until mutual consent in chat.', time: '1d ago', unread: false }
+      ],
+      activeChatId: 'chat-1',
+      conversations: [
+        {
+          id: 'chat-1',
+          name: 'Ananya Nair',
+          subtitle: 'Bengaluru • Indiranagar / HSR',
+          isGroup: false,
+          myPhoneConsent: false,
+          theirPhoneConsent: true,
+          maskedPhone: '+91 98XXX X4120',
+          revealedPhone: '+91 98450 74120',
+          messages: [
+            { sender: 'them', text: 'Hi! Great to connect—both of us prefer an early-bird routine and tidy common spaces.', time: '10:14 AM' },
+            { sender: 'me', text: 'Hello Ananya! Yes, I also work hybrid and like keeping the kitchen organized.', time: '10:17 AM' }
+          ]
+        },
+        {
+          id: 'chat-2',
+          name: 'Gachibowli 3BHK Collective',
+          subtitle: 'Hyderabad • Group Chat (2/3 Members)',
+          isGroup: true,
+          myPhoneConsent: false,
+          theirPhoneConsent: false,
+          messages: [
+            { sender: 'them', text: 'Meghana: Welcome! Let us compare gated societies near Financial District.', time: 'Yesterday' }
+          ]
+        }
+      ]
+    };
+
+    const FLATMATES_DB = [
+      {
+        id: 1, name: 'Ananya Nair', age: 25, occupation: 'Working Professional', roleTitle: 'UX Researcher',
+        avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80',
+        city: 'Bengaluru', locality: 'Indiranagar / HSR Layout', budget: 19000, moveIn: '2027-01-01',
+        food: 'Vegetarian', cooking: 'Cooks Often', sleep: 'Early Bird', smoking: 'Non-Smoker',
+        cleanliness: 'High', pets: 'Pet Friendly', verifiedChecks: ['Email Verified', 'Phone OTP Verified'],
+        bio: 'Product researcher working hybrid. Enjoy morning filter coffee, indoor plants, and keeping shared spaces calm and clutter-free.'
+      },
+      {
+        id: 2, name: 'Rohan Kulkarni', age: 26, occupation: 'Working Professional', roleTitle: 'Backend Engineer',
+        avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=300&q=80',
+        city: 'Pune', locality: 'Baner / Balewadi', budget: 16000, moveIn: '2027-01-05',
+        food: 'Eggetarian', cooking: 'Shared Cook', sleep: 'Early Bird', smoking: 'Non-Smoker',
+        cleanliness: 'High', pets: 'No Pets', verifiedChecks: ['Email Verified', 'Phone OTP Verified'],
+        bio: 'Relocating to Baner for a fintech role. Enjoy weekend treks and splitting a cook/maid transparently.'
+      },
+      {
+        id: 3, name: 'Meghana Reddy', age: 23, occupation: 'Student', roleTitle: 'M.Des Student',
+        avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=300&q=80',
+        city: 'Hyderabad', locality: 'Gachibowli / Kondapur', budget: 15000, moveIn: '2027-01-10',
+        food: 'Vegetarian', cooking: 'Cooks Often', sleep: 'Night Owl', smoking: 'Non-Smoker',
+        cleanliness: 'High', pets: 'Pet Friendly', verifiedChecks: ['Email Verified'],
+        bio: 'Design grad student who loves weekend baking, respects personal space, and prefers a peaceful apartment.'
+      },
+      {
+        id: 4, name: 'Kabir Malhotra', age: 27, occupation: 'Working Professional', roleTitle: 'Financial Analyst',
+        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80',
+        city: 'Mumbai', locality: 'Andheri West / Bandra', budget: 28000, moveIn: '2027-01-01',
+        food: 'Non-Vegetarian', cooking: 'Occasional', sleep: 'Night Owl', smoking: 'Non-Smoker',
+        cleanliness: 'Moderate', pets: 'Pet Friendly', verifiedChecks: ['Email Verified', 'Phone OTP Verified'],
+        bio: 'Easygoing finance analyst looking for a bright 2BHK near Western Line metro. Always prompt with bills.'
+      },
+      {
+        id: 5, name: 'Siddharth Iyer', age: 22, occupation: 'Student', roleTitle: 'CS Grad & Intern',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
+        city: 'Chennai', locality: 'Adyar / OMR', budget: 12000, moveIn: '2027-01-15',
+        food: 'Vegetarian', cooking: 'Shared Cook', sleep: 'Early Bird', smoking: 'Non-Smoker',
+        cleanliness: 'High', pets: 'No Pets', verifiedChecks: ['Email Verified', 'Phone OTP Verified'],
+        bio: 'Grad interning on OMR. Quiet, organized, and looking for a clean room with good natural light and fiber Wi-Fi.'
+      },
+      {
+        id: 6, name: 'Priyanka Sharma', age: 26, occupation: 'Working Professional', roleTitle: 'Marketing Lead',
+        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
+        city: 'Gurugram', locality: 'DLF Phase 4 / Sector 43', budget: 21000, moveIn: '2027-01-01',
+        food: 'Vegetarian', cooking: 'Cooks Often', sleep: 'Early Bird', smoking: 'Non-Smoker',
+        cleanliness: 'High', pets: 'Pet Friendly', verifiedChecks: ['Email Verified', 'Phone OTP Verified'],
+        bio: 'Seeking a respectful flatmate in Gurugram near Rapid Metro. Love yoga, reading, and Sunday brunch.'
+      }
+    ];
+
+    let GROUPS_DB = [
+      {
+        id: 'GRP-1', name: 'HSR & Koramangala 3BHK Collective', city: 'Bengaluru', locality: 'HSR Layout Sector 2',
+        budgetPerPerson: 19500, moveIn: '2027-01-01', currentMembers: 2, totalSlots: 3,
+        memberIds: [1, 6], tags: ['Vegetarian Kitchen', 'Early Bird', 'Smoke-Free', 'High Cleanliness'],
+        description: 'Two working professionals seeking 1 more compatible flatmate to co-lease a sunlit 3BHK gated apartment.'
+      },
+      {
+        id: 'GRP-2', name: 'Gachibowli Financial District Trio', city: 'Hyderabad', locality: 'Gachibowli / Nanakramguda',
+        budgetPerPerson: 16500, moveIn: '2027-01-10', currentMembers: 2, totalSlots: 3,
+        memberIds: [3, 2], tags: ['Shared Cook', 'Smoke-Free', 'WFH Friendly'],
+        description: 'Grad student & software engineer looking for a third flatmate who values cleanliness and transparent expense splitting.'
+      },
+      {
+        id: 'GRP-3', name: 'Andheri West Metro 2BHK Duo', city: 'Mumbai', locality: 'Andheri West',
+        budgetPerPerson: 27000, moveIn: '2027-01-01', currentMembers: 1, totalSlots: 2,
+        memberIds: [4], tags: ['Pet Friendly', 'Flexible Rhythm', 'Smoke-Free'],
+        description: 'Looking for 1 easygoing flatmate to co-lease a breezy 2BHK near Versova/Andheri metro.'
+      }
+    ];
+
+    let ROOMS_DB = [
+      {
+        id: 101,
+        title: 'Sunlit Private Bedroom in 3BHK Gated Society',
+        city: 'Bengaluru',
+        locality: 'HSR Layout Sector 2 (Approx.)',
+        rent: 18500,
+        deposit: 50000,
+        occupancy: 'Private Room',
+        furnishing: 'Fully Furnished',
+        status: 'Available',
+        hostName: 'Vikramaditya Rao (Verified Owner)',
+        amenities: ['Attached Washroom', 'Fiber Wi-Fi', 'Power Backup', 'Modular Kitchen'],
+        houseRules: 'Smoke-free indoors • Guests welcome with prior heads-up',
+        currentFlatmates: '2 Working Professionals',
+        videoUrl: '',
+        photos: [
+          'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=900&q=80'
+        ],
+        activePhotoIdx: 0
+      },
+      {
+        id: 102,
+        title: 'Spacious Balcony Room near Financial District',
+        city: 'Hyderabad',
+        locality: 'Gachibowli (Approx.)',
+        rent: 15500,
+        deposit: 31000,
+        occupancy: 'Private Room',
+        furnishing: 'Semi-Furnished',
+        status: 'Available',
+        hostName: 'Srinivas Murthy (Verified Host)',
+        amenities: ['Dedicated Work Desk', '24x7 Security', 'Covered Parking', 'Cook Available'],
+        houseRules: 'Vegetarian kitchen preferred • Quiet hours after 11 PM',
+        currentFlatmates: '1 Grad Student, 1 Engineer',
+        videoUrl: '',
+        photos: [
+          'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80'
+        ],
+        activePhotoIdx: 0
+      },
+      {
+        id: 103,
+        title: 'Cozy Twin-Sharing Room in Modern 2BHK',
+        city: 'Pune',
+        locality: 'Baner High Street (Approx.)',
+        rent: 11500,
+        deposit: 23000,
+        occupancy: 'Twin Sharing',
+        furnishing: 'Fully Furnished',
+        status: 'Available',
+        hostName: 'Neha Deshmukh (Verified Owner)',
+        amenities: ['AC & Wardrobe', 'Washing Machine', 'Gym Access', 'Balcony'],
+        houseRules: 'Smoke-free • Shared weekly cleaning roster',
+        currentFlatmates: '2 IT Professionals',
+        videoUrl: '',
+        photos: [
+          'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80'
+        ],
+        activePhotoIdx: 0
+      }
+    ];
+
+    const POPULAR_CITIES = [
+      { name: 'Hyderabad', tag: 'Gachibowli, Kondapur, Madhapur', icon: '🏛️' },
+      { name: 'Bengaluru', tag: 'HSR, Indiranagar, Whitefield', icon: '🌿' },
+      { name: 'Mumbai', tag: 'Andheri, Bandra, Powai', icon: '🌊' },
+      { name: 'Pune', tag: 'Baner, Viman Nagar, Kharadi', icon: '⛰️' },
+      { name: 'Delhi NCR', tag: 'Hauz Khas, Saket, Lajpat Nagar', icon: '🕌' },
+      { name: 'Chennai', tag: 'Adyar, OMR, Velachery', icon: '🌴' },
+      { name: 'Kolkata', tag: 'Salt Lake, New Town, Ballygunge', icon: '🌉' },
+      { name: 'Ahmedabad', tag: 'Navrangpura, Vastrapur, SG Hwy', icon: '🪁' },
+      { name: 'Gurugram', tag: 'DLF Phase 4, Sector 43, Cyberhub', icon: '🏙️' },
+      { name: 'Noida', tag: 'Sector 62, Sector 137, Expressway', icon: '🚇' }
+    ];
+
+    const FAQS = [
+      { q: 'How are Flatmate compatibility scores calculated?', a: 'Every score is computed deterministically from your weighted preferences: Location (25%), Monthly Budget Overlap (25%), Cleanliness (20%), Food & Cooking Habits (15%), and Sleep/Smoking Lifestyle (15%), with hard non-negotiable checks.' },
+      { q: 'Is my phone number or exact residential address visible publicly?', a: 'Never. Exact street addresses are masked on listings, and your phone number remains hidden in chat until both parties explicitly approve a mutual phone-share request.' },
+      { q: 'How do Room Owners post rooms and select tenants?', a: 'Room Owners sign in via the dedicated Room Owner Portal, upload multiple room photos, review incoming applications with objective compatibility scores, select their preferred tenant, and chat directly inside Flatmate.' }
+    ];
+
+    // =========================================================================
+    // DETERMINISTIC WEIGHTED COMPATIBILITY ENGINE
+    // =========================================================================
+    function computeCompatibility(candidate, customUser = null) {
+      const u = customUser || state.userPrefs;
+      let hardConflict = null;
+      if (u.hardNonSmoker && candidate.smoking !== 'Non-Smoker') {
+        hardConflict = 'Hard requirement: Smoke-free apartment required';
+      }
+      if (u.hardVegOnly && candidate.food !== 'Vegetarian' && candidate.food !== 'Vegan') {
+        hardConflict = 'Hard requirement: Vegetarian/Vegan kitchen required';
+      }
+
+      const budgetDiff = Math.abs(u.maxBudget - candidate.budget);
+      const budgetScore = Math.max(45, Math.min(100, Math.round(100 - (budgetDiff / Math.max(u.maxBudget, 10000)) * 80)));
+      const locationScore = u.city === candidate.city ? 96 : 65;
+      const cleanScore = u.cleanliness === candidate.cleanliness ? 98 : 74;
+      const foodScore = u.food === candidate.food ? 96 : ((u.food === 'Vegetarian' && candidate.food === 'Eggetarian') ? 84 : 70);
+      const scheduleScore = u.sleep === candidate.sleep ? 95 : 68;
+
+      let total = Math.round(
+        budgetScore * 0.25 +
+        locationScore * 0.25 +
+        cleanScore * 0.20 +
+        foodScore * 0.15 +
+        scheduleScore * 0.15
+      );
+      if (hardConflict) total = Math.min(total, 48);
+
+      const matches = [];
+      const differences = [];
+      if (budgetScore >= 85) matches.push(`Aligned monthly rent budget (~₹${candidate.budget.toLocaleString('en-IN')})`);
+      else differences.push(`Monthly budget difference of ₹${budgetDiff.toLocaleString('en-IN')}`);
+
+      if (cleanScore >= 90) matches.push(`Matching ${candidate.cleanliness.toLowerCase()} cleanliness standards`);
+      else differences.push('Different cleaning frequency expectations');
+
+      if (foodScore >= 85) matches.push(`Compatible ${candidate.food} & ${candidate.cooking.toLowerCase()} habits`);
+      else differences.push(`Food preferences differ (${u.food} vs ${candidate.food})`);
+
+      if (u.sleep === candidate.sleep) matches.push(`Same ${candidate.sleep.toLowerCase()} daily rhythm`);
+      else differences.push(`Sleep schedules differ (${u.sleep} vs ${candidate.sleep})`);
+
+      return {
+        total,
+        hardConflict,
+        breakdown: { Budget: budgetScore, Location: locationScore, Cleanliness: cleanScore, Food: foodScore, Lifestyle: scheduleScore },
+        matches: matches.length ? matches : ['Open to discussing shared house rules'],
+        differences: differences.length ? differences : ['No major lifestyle friction detected'],
+        discussTopics: [
+          'Splitting cook, maid, Wi-Fi, and utility bills',
+          'Guest policy and quiet work-from-home hours',
+          'Security deposit share and notice period'
+        ]
+      };
+    }
+
+    function computeGroupCompatibility(group) {
+      const scores = group.memberIds.map(id => {
+        const m = FLATMATES_DB.find(f => f.id === id);
+        return m ? computeCompatibility(m).total : 78;
+      });
+      const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+      const lowest = Math.min(...scores);
+      return { composite: Math.round(avg * 0.55 + lowest * 0.45), lowest };
+    }
+
+    // =========================================================================
+    // LANDING RENDERING, SANDBOX & NAVIGATION
+    // =========================================================================
+    function renderLanding() {
+      const flatmatesBox = document.getElementById('landing-flatmates-preview');
+      if (flatmatesBox) {
+        const topMatches = FLATMATES_DB
+          .map(f => ({ ...f, comp: computeCompatibility(f) }))
+          .sort((a, b) => b.comp.total - a.comp.total)
+          .slice(0, 3);
+        flatmatesBox.innerHTML = topMatches.map(f => buildFlatmateCard(f)).join('');
+      }
+
+      const citiesBox = document.getElementById('popular-cities-grid');
+      if (citiesBox) {
+        citiesBox.innerHTML = POPULAR_CITIES.map(c => `
+          <button type="button" onclick="quickFilterCity('${c.name}')" class="interactive-card p-4 rounded-2xl bg-white dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder hover:border-brand-primary/60 text-left space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-heading font-bold text-sm sm:text-base">${c.name}</span>
+              <span class="text-lg">${c.icon}</span>
+            </div>
+            <p class="text-[11px] text-brand-muted line-clamp-1">${c.tag}</p>
+          </button>
+        `).join('');
+      }
+
+      const roomsBox = document.getElementById('landing-rooms-preview');
+      if (roomsBox) {
+        roomsBox.innerHTML = ROOMS_DB.slice(0, 3).map(r => buildRoomCard(r, 'landing')).join('');
+      }
+
+      const faqBox = document.getElementById('faq-accordion');
+      if (faqBox) {
+        faqBox.innerHTML = FAQS.map((item, idx) => `
+          <div class="rounded-2xl bg-white dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder overflow-hidden">
+            <button type="button" onclick="toggleFaqItem(${idx})" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-heading font-bold text-sm">
+              <span>${item.q}</span>
+              <span id="faq-icon-${idx}" class="text-brand-primary text-base shrink-0">+</span>
+            </button>
+            <div id="faq-body-${idx}" class="hidden px-5 pb-4 text-xs sm:text-sm text-brand-muted dark:text-slate-300 leading-relaxed">
+              ${item.a}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleFaqItem(idx) {
+      const body = document.getElementById(`faq-body-${idx}`);
+      const icon = document.getElementById(`faq-icon-${idx}`);
+      if (!body) return;
+      const opening = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !opening);
+      if (icon) icon.textContent = opening ? '−' : '+';
+    }
+
+    function updateSandboxPreview() {
+      const card = document.getElementById('sandbox-result-card');
+      if (!card) return;
+
+      const city = document.getElementById('sandbox-city')?.value || 'Bengaluru';
+      const maxBudget = parseInt(document.getElementById('sandbox-budget')?.value || '19000', 10);
+      const food = document.getElementById('sandbox-food')?.value || 'Vegetarian';
+      const sleep = document.getElementById('sandbox-sleep')?.value || 'Early Bird';
+
+      const budgetLbl = document.getElementById('sandbox-budget-lbl');
+      if (budgetLbl) budgetLbl.textContent = `₹${maxBudget.toLocaleString('en-IN')}`;
+
+      const sampleCandidate = FLATMATES_DB[0];
+      const comp = computeCompatibility(sampleCandidate, {
+        ...state.userPrefs,
+        city,
+        maxBudget,
+        food,
+        sleep
+      });
+
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-4 pb-4 border-b border-purple-100 dark:border-brand-darkBorder">
+          <div class="flex items-center gap-3">
+            <img src="${sampleCandidate.avatar}" alt="${sampleCandidate.name}" class="w-12 h-12 rounded-2xl object-cover" />
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-brand-primary">Live Sample Comparison</p>
+              <h3 class="font-heading text-lg font-bold">${sampleCandidate.name} • ${sampleCandidate.city}</h3>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="font-heading text-2xl font-extrabold text-brand-primary">${comp.total}%</span>
+            <span class="block text-[10px] text-brand-muted">Compatibility</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-4">
+          ${Object.entries(comp.breakdown).map(([label, score]) => `
+            <div class="p-3 rounded-2xl bg-brand-light/70 dark:bg-brand-darkBg">
+              <span class="text-[11px] text-brand-muted block">${label}</span>
+              <strong class="text-sm font-extrabold text-brand-ink dark:text-white">${score}%</strong>
+            </div>
+          `).join('')}
+        </div>
+        <p class="text-xs text-brand-muted mt-4">${comp.matches[0]}</p>
+      `;
+    }
+
+    function handleHeroSearch(e) {
+      e.preventDefault();
+      const city = document.getElementById('hero-city')?.value || 'All';
+      const budget = document.getElementById('hero-budget')?.value || '50000';
+      const mode = document.getElementById('hero-mode')?.value || 'flatmates';
+
+      if (mode === 'rooms') {
+        const rmCity = document.getElementById('rm-filter-city');
+        if (rmCity && [...rmCity.options].some(o => o.value === city)) rmCity.value = city;
+        renderRoomsDirectory();
+        navigate('rooms');
+        return;
+      }
+
+      if (mode === 'groups') {
+        renderGroupsDirectory();
+        navigate('groups');
+        return;
+      }
+
+      const fmCity = document.getElementById('fm-city');
+      const fmBudget = document.getElementById('fm-budget');
+      if (fmCity && [...fmCity.options].some(o => o.value === city)) fmCity.value = city;
+      if (fmBudget && [...fmBudget.options].some(o => o.value === budget)) fmBudget.value = budget;
+      renderFlatmatesDirectory();
+      navigate('flatmates');
+    }
+
+    function navigate(routeName) {
+      if (routeName === 'admin' && !state.session.isAdmin) {
+        showToast('Admin Console is restricted to authorized administrators.', 'error');
+        return;
+      }
+
+      state.route = routeName;
+      document.querySelectorAll('.app-route').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`route-${routeName}`);
+      if (target) {
+        target.classList.remove('hidden');
+        target.classList.remove('animate-view');
+        void target.offsetWidth;
+        target.classList.add('animate-view');
+      }
+
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        const active = btn.dataset.route === routeName;
+        btn.classList.toggle('text-brand-primary', active);
+        btn.classList.toggle('font-bold', active);
+      });
+
+      if (routeName === 'flatmates') renderFlatmatesDirectory();
+      if (routeName === 'groups') renderGroupsDirectory();
+      if (routeName === 'rooms') renderRoomsDirectory();
+      if (routeName === 'owner-portal') renderOwnerPortal();
+      if (routeName === 'dashboard') renderSeekerDashboard();
+      if (routeName === 'messages') { renderChatSidebar(); renderActiveChat(); }
+      if (routeName === 'admin') renderAdminConsole();
+
+      if (window.lucide) lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openActiveWorkspace() {
+      if (!state.session.authenticated) {
+        openAuthModal('seeker', 'login');
+        return;
+      }
+      if (state.session.isAdmin) navigate('admin');
+      else if (state.session.role === 'owner') navigate('owner-portal');
+      else navigate('dashboard');
+    }
+
+    function jumpToSection(sectionId) {
+      if (state.route !== 'landing') navigate('landing');
+      setTimeout(() => {
+        const el = document.getElementById(sectionId);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    }
+
+    function toggleDarkMode() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    // =========================================================================
+    // INITIALIZATION & NAVIGATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderLanding();
+      updateSandboxPreview();
+      renderFlatmatesDirectory();
+      renderGroupsDirectory();
+      renderRoomsDirectory();
+      renderOwnerPortal();
+      renderSeekerDashboard();
+      renderChatSidebar();
+      renderActiveChat();
+      renderNotifications();
+      renderAdminConsole();
+      initLiveMotionSystem();
+      if (window.lucide) lucide.createIcons();
+    });
+
+    function initLiveMotionSystem() {
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Scroll progress bar
+      window.addEventListener('scroll', () => {
+        const doc = document.documentElement;
+        const maxScroll = doc.scrollHeight - doc.clientHeight;
+        const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)) : 0;
+        const bar = document.getElementById('scroll-progress-bar');
+        if (bar) bar.style.width = `${pct}%`;
+      }, { passive: true });
+
+      if (reducedMotion) return;
+
+      // Subtle mouse parallax on hero network card
+      const heroStage = document.getElementById('hero-stage');
+      const parallaxCard = document.getElementById('hero-parallax-card');
+      if (heroStage && parallaxCard) {
+        heroStage.addEventListener('mousemove', (e) => {
+          const rect = heroStage.getBoundingClientRect();
+          const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+          const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+          parallaxCard.style.transform = `translate3d(${(nx * -8).toFixed(1)}px, ${(ny * -6).toFixed(1)}px, 0)`;
+        });
+        heroStage.addEventListener('mouseleave', () => {
+          parallaxCard.style.transform = 'translate3d(0, 0, 0)';
+        });
+      }
+
+      // Ambient floating lavender nodes on HTML5 Canvas
+      const canvas = document.getElementById('hero-ambient-canvas');
+      if (canvas && canvas.getContext) {
+        const ctx = canvas.getContext('2d');
+        const resize = () => {
+          canvas.width = canvas.offsetWidth || window.innerWidth;
+          canvas.height = canvas.offsetHeight || 520;
+        };
+        resize();
+        window.addEventListener('resize', resize, { passive: true });
+
+        const orbs = Array.from({ length: 14 }, (_, idx) => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: 6 + (idx % 4) * 5,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.35,
+          alpha: 0.08 + (idx % 3) * 0.04
+        }));
+
+        const tick = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (const o of orbs) {
+            o.x += o.vx;
+            o.y += o.vy;
+            if (o.x < -30) o.x = canvas.width + 30;
+            if (o.x > canvas.width + 30) o.x = -30;
+            if (o.y < -30) o.y = canvas.height + 30;
+            if (o.y > canvas.height + 30) o.y = -30;
+
+            ctx.beginPath();
+            ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(124, 58, 237, ${o.alpha})`;
+            ctx.fill();
+          }
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+    }
+
+    function quickFilterCity(city) {
+      const fc = document.getElementById('fm-city');
+      if ([...fc.options].some(o => o.value === city)) fc.value = city;
+      renderFlatmatesDirectory();
+      navigate('flatmates');
+    }
+
+    // =========================================================================
+    // FIND FLATMATES & PROFILE COMPARISON
+    // =========================================================================
+    function setFlatmateView(mode) {
+      state.flatmateView = mode;
+      const grid = document.getElementById('flatmates-grid');
+      grid.className = mode === 'list' ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6';
+      renderFlatmatesDirectory();
+    }
+
+    function resetFlatmateFilters() {
+      document.getElementById('fm-city').value = 'All';
+      document.getElementById('fm-budget').value = '50000';
+      document.getElementById('fm-occ').value = 'All';
+      document.getElementById('fm-food').value = 'All';
+      document.getElementById('fm-sleep').value = 'All';
+      document.getElementById('fm-smoke').value = 'All';
+      renderFlatmatesDirectory();
+    }
+
+    function renderFlatmatesDirectory() {
+      const city = document.getElementById('fm-city').value;
+      const maxBud = parseInt(document.getElementById('fm-budget').value);
+      const occ = document.getElementById('fm-occ').value;
+      const food = document.getElementById('fm-food').value;
+      const sleep = document.getElementById('fm-sleep').value;
+      const smoke = document.getElementById('fm-smoke').value;
+      const sortBy = document.getElementById('fm-sort').value;
+
+      let list = FLATMATES_DB.map(f => ({ ...f, comp: computeCompatibility(f) })).filter(f => {
+        if (city !== 'All' && f.city !== city) return false;
+        if (f.budget > maxBud) return false;
+        if (occ !== 'All' && f.occupation !== occ) return false;
+        if (food !== 'All' && f.food !== food) return false;
+        if (sleep !== 'All' && f.sleep !== sleep) return false;
+        if (smoke !== 'All' && f.smoking !== smoke) return false;
+        return true;
+      });
+
+      if (sortBy === 'compatibility') list.sort((a, b) => b.comp.total - a.comp.total);
+      if (sortBy === 'budget-asc') list.sort((a, b) => a.budget - b.budget);
+      if (sortBy === 'movein') list.sort((a, b) => a.moveIn.localeCompare(b.moveIn));
+
+      document.getElementById('active-pref-label').textContent =
+        `${state.userPrefs.city} • ₹${state.userPrefs.maxBudget.toLocaleString('en-IN')}/mo • ${state.userPrefs.food} • ${state.userPrefs.sleep}`;
+
+      const grid = document.getElementById('flatmates-grid');
+      grid.innerHTML = list.length
+        ? list.map(f => buildFlatmateCard(f)).join('')
+        : `<div class="col-span-full p-10 rounded-3xl bg-brand-light/70 dark:bg-brand-darkCard text-center space-y-2"><p class="font-heading text-xl font-bold">No flatmates match these filters</p><button onclick="resetFlatmateFilters()" class="px-5 py-2 rounded-xl bg-brand-primary text-white text-xs font-semibold">Reset Filters</button></div>`;
+    }
+
+    function buildFlatmateCard(f) {
+      const comp = f.comp || computeCompatibility(f);
+      const isSaved = state.savedProfiles.includes(f.id);
+      const pillClass = comp.total >= 80
+        ? 'bg-emerald-50 dark:bg-emerald-950 text-brand-success border-emerald-200 dark:border-emerald-800'
+        : 'bg-brand-soft dark:bg-purple-950 text-brand-deep dark:text-purple-200 border-purple-200';
+
+      return `
+        <article class="interactive-card p-6 rounded-3xl bg-white dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder hover:border-brand-primary/50 hover:shadow-card flex flex-col justify-between gap-4">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <img src="${f.avatar}" alt="${f.name}" onerror="this.src='https://placehold.co/100x100/EDE9FE/5B21B6?text=${f.name.charAt(0)}'" class="w-12 h-12 rounded-2xl object-cover shrink-0 border border-purple-100" />
+                <div>
+                  <h3 class="font-heading text-lg font-bold leading-tight">${f.name}, <span class="text-sm font-medium text-brand-muted">${f.age}</span></h3>
+                  <p class="text-xs text-brand-muted">${f.roleTitle} • ${f.occupation}</p>
+                </div>
+              </div>
+              <button onclick="openProfileModal(${f.id})" class="px-3 py-1.5 rounded-2xl border text-xs font-extrabold ${pillClass} shrink-0">
+                ${comp.total}% Match
+              </button>
+            </div>
+
+            ${comp.hardConflict ? `<div class="px-3 py-1.5 rounded-xl bg-red-50 dark:bg-red-950/60 text-brand-error text-[11px] font-semibold">⚠ ${comp.hardConflict}</div>` : ''}
+
+            <p class="text-xs sm:text-sm text-brand-muted dark:text-slate-300 line-clamp-2 leading-relaxed">${f.bio}</p>
+
+            <div class="grid grid-cols-2 gap-2 p-3 rounded-2xl bg-brand-light/70 dark:bg-brand-darkBg text-xs">
+              <div><span class="text-brand-muted block text-[10px]">Preferred Location</span><strong>${f.city} • ${f.locality.split('/')[0]}</strong></div>
+              <div><span class="text-brand-muted block text-[10px]">Monthly Budget</span><strong>₹${f.budget.toLocaleString('en-IN')}/mo</strong></div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-lg bg-brand-soft/80 dark:bg-purple-950 text-brand-deep dark:text-purple-200 text-[11px] font-medium">${f.food}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-brand-soft/80 dark:bg-purple-950 text-brand-deep dark:text-purple-200 text-[11px] font-medium">${f.sleep}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-brand-soft/80 dark:bg-purple-950 text-brand-deep dark:text-purple-200 text-[11px] font-medium">${f.cleanliness} Cleanliness</span>
+              ${f.verifiedChecks.map(v => `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-brand-success text-[11px] font-semibold">✓ ${v}</span>`).join('')}
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-purple-50 dark:border-brand-darkBorder flex items-center justify-between gap-2">
+            <button onclick="openProfileModal(${f.id})" class="px-3.5 py-2 rounded-xl bg-brand-light dark:bg-brand-darkBg hover:bg-brand-soft text-xs font-semibold transition">
+              Compare & View
+            </button>
+            <div class="flex items-center gap-2">
+              <button onclick="toggleSaveProfile(${f.id})" aria-label="Save Profile" class="p-2 rounded-xl border border-purple-200 dark:border-brand-darkBorder hover:bg-brand-light transition">
+                <span class="${isSaved ? 'text-brand-error' : 'text-brand-muted'}">${isSaved ? '♥' : '♡'}</span>
+              </button>
+              <button onclick="connectWithFlatmate(${f.id})" class="px-4 py-2 rounded-xl bg-brand-primary hover:bg-brand-deep text-white text-xs font-semibold transition">
+                Connect
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function openProfileModal(id) {
+      const f = FLATMATES_DB.find(item => item.id === id);
+      if (!f) return;
+      const comp = computeCompatibility(f);
+      const dashOffset = Math.round(176 - (176 * comp.total) / 100);
+
+      document.getElementById('profile-modal-body').innerHTML = `
+        <button onclick="closeModal('profile-modal')" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-brand-light dark:bg-brand-darkBg font-bold text-sm">✕</button>
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-purple-100 dark:border-brand-darkBorder">
+            <div class="flex items-center gap-4">
+              <img src="${f.avatar}" alt="${f.name}" class="w-16 h-16 rounded-3xl object-cover border-2 border-brand-soft" />
+              <div>
+                <h2 class="font-heading text-2xl font-extrabold">${f.name}, ${f.age}</h2>
+                <p class="text-xs sm:text-sm text-brand-muted">${f.roleTitle} • ${f.city} (${f.locality})</p>
+                <div class="flex flex-wrap gap-1.5 mt-1.5">
+                  ${f.verifiedChecks.map(v => `<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-brand-success text-[11px] font-semibold">✓ ${v}</span>`).join('')}
+                  <span class="px-2.5 py-0.5 rounded-full bg-brand-light dark:bg-brand-darkBg text-[11px] text-brand-muted">Phone & exact address private</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-brand-soft dark:bg-purple-950">
+              <div class="relative w-14 h-14 flex items-center justify-center">
+                <svg class="w-14 h-14 -rotate-90" viewBox="0 0 64 64">
+                  <circle cx="32" cy="32" r="28" stroke="#DDD6FE" stroke-width="6" fill="none" />
+                  <circle cx="32" cy="32" r="28" stroke="#7C3AED" stroke-width="6" stroke-dasharray="176" stroke-dashoffset="${dashOffset}" stroke-linecap="round" fill="none" />
+                </svg>
+                <span class="absolute font-heading text-xs font-extrabold text-brand-primary">${comp.total}%</span>
+              </div>
+              <div>
+                <span class="text-xs font-bold text-brand-deep dark:text-purple-200 block">Lifestyle Match</span>
+                <span class="text-[10px] text-brand-muted">Normalized Score</span>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-sm text-brand-muted dark:text-slate-300 leading-relaxed">${f.bio}</p>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            ${Object.entries(comp.breakdown).map(([k, val]) => `
+              <div class="p-3 rounded-2xl bg-brand-light/70 dark:bg-brand-darkBg text-center">
+                <p class="text-[11px] text-brand-muted">${k}</p>
+                <p class="font-heading text-lg font-extrabold text-brand-primary mt-0.5">${val}%</p>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 space-y-2">
+              <h4 class="font-heading font-bold text-sm text-brand-success">Why You Match</h4>
+              <ul class="space-y-1 list-disc pl-4">${comp.matches.map(m => `<li>${m}</li>`).join('')}</ul>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 space-y-2">
+              <h4 class="font-heading font-bold text-sm text-brand-warning">Potential Differences</h4>
+              <ul class="space-y-1 list-disc pl-4">${comp.differences.map(d => `<li>${d}</li>`).join('')}</ul>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-brand-light/60 dark:bg-brand-darkBg text-xs space-y-1.5">
+            <p class="font-heading font-bold text-sm">Things to Discuss Before Moving In</p>
+            <ul class="list-disc pl-5 text-brand-muted">${comp.discussTopics.map(t => `<li>${t}</li>`).join('')}</ul>
+            <p class="text-[11px] text-brand-muted italic pt-1">Note: Compatibility scores measure preference alignment and do not guarantee safety or living outcomes.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button onclick="fileSafetyReport('${f.name}')" class="text-xs font-semibold text-brand-error hover:underline">Report or Block User</button>
+            <div class="flex gap-2.5">
+              <button onclick="closeModal('profile-modal')" class="px-4 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-xs font-semibold">Close</button>
+              <button onclick="connectWithFlatmate(${f.id}); closeModal('profile-modal')" class="px-6 py-2.5 rounded-xl bg-brand-primary text-white text-xs sm:text-sm font-semibold shadow-glow">
+                Send Connection Request
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      openModal('profile-modal');
+    }
+
+    // =========================================================================
+    // GROUPS DIRECTORY
+    // =========================================================================
+    function renderGroupsDirectory() {
+      document.getElementById('groups-grid').innerHTML = GROUPS_DB.map(g => {
+        const gComp = computeGroupCompatibility(g);
+        const openSlots = g.totalSlots - g.currentMembers;
+        const members = g.memberIds.map(id => FLATMATES_DB.find(f => f.id === id)?.name.split(' ')[0] || 'Member');
+        return `
+          <article class="interactive-card p-6 rounded-3xl bg-white dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder hover:shadow-card flex flex-col justify-between gap-4">
+            <div class="space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-brand-soft dark:bg-purple-950 text-brand-deep dark:text-purple-200 text-[11px] font-bold">
+                    ${g.currentMembers}/${g.totalSlots} Members • ${openSlots} Open Slot${openSlots > 1 ? 's' : ''}
+                  </span>
+                  <h3 class="font-heading text-lg font-bold mt-2">${g.name}</h3>
+                  <p class="text-xs text-brand-muted">${g.city} • ${g.locality}</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <span class="px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-brand-success text-xs font-extrabold block">${gComp.composite}% Group Fit</span>
+                  <span class="text-[10px] text-brand-muted">Lowest member: ${gComp.lowest}%</span>
+                </div>
+              </div>
+              <p class="text-xs sm:text-sm text-brand-muted dark:text-slate-300 leading-relaxed">${g.description}</p>
+              <div class="flex items-center gap-2">
+                <div class="flex -space-x-2">
+                  ${members.map(n => `<span class="w-8 h-8 rounded-full bg-brand-primary text-white text-xs font-bold flex items-center justify-center ring-2 ring-white dark:ring-brand-darkCard">${n.charAt(0)}</span>`).join('')}
+                  ${Array(openSlots).fill(0).map(() => `<span class="w-8 h-8 rounded-full border-2 border-dashed border-brand-primary text-brand-primary text-xs font-bold flex items-center justify-center bg-brand-light dark:bg-brand-darkBg">+</span>`).join('')}
+                </div>
+                <span class="text-xs text-brand-muted">Members: ${members.join(', ')}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${g.tags.map(t => `<span class="px-2.5 py-1 rounded-lg bg-brand-light dark:bg-brand-darkBg text-xs font-medium">${t}</span>`).join('')}
+              </div>
+            </div>
+            <div class="pt-3 border-t border-purple-50 dark:border-brand-darkBorder flex items-center justify-between">
+              <div>
+                <span class="text-[10px] text-brand-muted block">Collective Budget</span>
+                <strong class="text-sm font-bold">₹${g.budgetPerPerson.toLocaleString('en-IN')}/person</strong>
+              </div>
+              <button onclick="showToast('Join request sent to ${g.name}! Pairwise member review initiated.', 'success')" class="px-4 py-2 rounded-xl bg-brand-primary hover:bg-brand-deep text-white text-xs font-semibold transition">
+                Request to Join
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function submitNewGroup(e) {
+      e.preventDefault();
+      GROUPS_DB.unshift({
+        id: 'GRP-' + (GROUPS_DB.length + 1),
+        name: document.getElementById('new-grp-name').value,
+        city: document.getElementById('new-grp-city').value,
+        locality: document.getElementById('new-grp-loc').value,
+        budgetPerPerson: parseInt(document.getElementById('new-grp-budget').value),
+        moveIn: '2027-01-01',
+        currentMembers: 1,
+        totalSlots: parseInt(document.getElementById('new-grp-slots').value),
+        memberIds: [1],
+        tags: [state.userPrefs.food, state.userPrefs.sleep, 'Smoke-Free'],
+        description: document.getElementById('new-grp-desc').value
+      });
+      closeModal('create-group-modal');
+      renderGroupsDirectory();
+      renderAdminConsole();
+      showToast('Roommate group published!', 'success');
+    }
+
+    // =========================================================================
+    // MULTI-PHOTO ROOMS & ROOM OWNER PORTAL
+    // =========================================================================
+    function renderRoomsDirectory() {
+      const city = document.getElementById('rm-filter-city').value;
+      const furn = document.getElementById('rm-filter-furnishing').value;
+      const occ = document.getElementById('rm-filter-occupancy').value;
+
+      const list = ROOMS_DB.filter(r => {
+        if (city !== 'All' && r.city !== city) return false;
+        if (furn !== 'All' && r.furnishing !== furn) return false;
+        if (occ !== 'All' && r.occupancy !== occ) return false;
+        return true;
+      });
+
+      document.getElementById('rooms-grid').innerHTML = list.map(r => buildRoomCard(r, 'directory')).join('');
+    }
+
+    function buildRoomCard(r, context = 'directory') {
+      const saved = state.savedRooms.includes(r.id);
+      const activeImg = r.photos[r.activePhotoIdx || 0] || SAMPLE_ROOM_PHOTOS[0];
+
+      return `
+        <article class="interactive-card rounded-3xl bg-white dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder overflow-hidden hover:shadow-card flex flex-col justify-between group">
+          <div>
+            <div class="relative h-52 bg-brand-soft overflow-hidden">
+              <img src="${activeImg}" alt="${r.title}" onerror="this.src='https://placehold.co/800x500/EDE9FE/5B21B6?text=Shared+Apartment+Interior'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20"></div>
+
+              <div class="absolute top-3 left-3 right-3 flex justify-between items-center">
+                <span class="px-3 py-1 rounded-full bg-white/95 text-brand-ink text-[11px] font-bold shadow-xs">${r.occupancy} • ${r.furnishing}</span>
+                <button onclick="toggleSaveRoom(${r.id})" aria-label="Save Room" class="w-8 h-8 rounded-full bg-white/95 flex items-center justify-center text-sm shadow-xs">
+                  <span class="${saved ? 'text-brand-error' : 'text-brand-muted'}">${saved ? '♥' : '♡'}</span>
+                </button>
+              </div>
+
+              <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+                <span class="text-white text-xs font-semibold drop-shadow">${r.city} • ${r.locality}</span>
+                <div class="flex gap-1.5">
+                  ${r.photos.map((p, idx) => `
+                    <button type="button" onclick="switchRoomCardPhoto(${r.id}, ${idx}, '${context}')" class="w-7 h-7 rounded-lg overflow-hidden border-2 ${(r.activePhotoIdx || 0) === idx ? 'border-white scale-105' : 'border-white/50 opacity-80'} transition">
+                      <img src="${p}" alt="Photo ${idx + 1}" class="w-full h-full object-cover" />
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="p-5 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-heading text-lg font-bold leading-snug">${r.title}</h3>
+                <span class="px-2 py-0.5 rounded-md ${r.status === 'Tenant Selected' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-brand-success'} text-[10px] font-bold shrink-0">${r.status}</span>
+              </div>
+              <p class="text-xs text-brand-muted">Host: <strong class="text-brand-ink dark:text-slate-200">${r.hostName}</strong></p>
+              <div class="flex flex-wrap gap-1.5">
+                ${r.amenities.map(a => `<span class="px-2.5 py-0.5 rounded-md bg-brand-light dark:bg-brand-darkBg text-[11px]">${a}</span>`).join('')}
+              </div>
+              <p class="text-[11px] text-brand-muted bg-brand-light/60 dark:bg-brand-darkBg p-2.5 rounded-xl">${r.houseRules}</p>
+            </div>
+          </div>
+
+          <div class="px-5 pb-5 pt-3 border-t border-purple-50 dark:border-brand-darkBorder flex items-center justify-between gap-2">
+            <div>
+              <span class="font-heading text-lg font-extrabold text-brand-primary">₹${r.rent.toLocaleString('en-IN')}<span class="text-xs font-normal text-brand-muted">/mo</span></span>
+              <span class="block text-[10px] text-brand-muted">Deposit: ₹${r.deposit.toLocaleString('en-IN')}</span>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="openRoomGalleryModal(${r.id}, 0, 'photo')" class="px-3 py-2 rounded-xl bg-brand-light dark:bg-brand-darkBg text-xs font-semibold hover:bg-brand-soft transition">
+                Photos (${r.photos.length})
+              </button>
+              <button onclick="openRoomGalleryModal(${r.id}, 0, 'video')" class="px-3 py-2 rounded-xl bg-brand-soft dark:bg-purple-950 text-brand-deep dark:text-purple-200 text-xs font-semibold hover:bg-purple-200/70 transition">
+                ▶ Tour
+              </button>
+              <button onclick="applyForRoom(${r.id})" class="px-3.5 py-2 rounded-xl bg-brand-primary hover:bg-brand-deep text-white text-xs font-semibold transition">
+                Request Room
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function switchRoomCardPhoto(roomId, photoIdx, context) {
+      const room = ROOMS_DB.find(r => r.id === roomId);
+      if (!room) return;
+      room.activePhotoIdx = photoIdx;
+      if (context === 'landing') renderLanding();
+      else renderRoomsDirectory();
+    }
+
+    function getEmbedVideoSrc(rawUrl) {
+      if (!rawUrl || !rawUrl.trim()) return null;
+      const trimmed = rawUrl.trim();
+      const ytMatch = trimmed.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      if (ytMatch) return { kind: 'iframe', src: `https://www.youtube.com/embed/${ytMatch[1]}` };
+      if (/\.mp4($|\?)/i.test(trimmed)) return { kind: 'video', src: trimmed };
+      return null;
+    }
+
+    function openRoomGalleryModal(roomId, selectedIdx = 0, mediaTab = 'photo') {
+      const r = ROOMS_DB.find(item => item.id === roomId);
+      if (!r) return;
+      const activeImg = r.photos[selectedIdx] || r.photos[0];
+      const embedInfo = getEmbedVideoSrc(r.videoUrl);
+
+      let mediaStageHtml = '';
+      if (mediaTab === 'video') {
+        if (embedInfo && embedInfo.kind === 'iframe') {
+          mediaStageHtml = `
+            <div class="rounded-2xl overflow-hidden h-72 sm:h-96 bg-black">
+              <iframe src="${embedInfo.src}" title="${r.title} Video Tour" class="w-full h-full" allowfullscreen></iframe>
+            </div>
+            <p class="text-[11px] text-brand-muted">External video tour embedded from owner-provided link.</p>
+          `;
+        } else if (embedInfo && embedInfo.kind === 'video') {
+          mediaStageHtml = `
+            <div class="rounded-2xl overflow-hidden h-72 sm:h-96 bg-black">
+              <video src="${embedInfo.src}" controls class="w-full h-full object-cover"></video>
+            </div>
+            <p class="text-[11px] text-brand-muted">Direct video tour stream provided by host.</p>
+          `;
+        } else {
+          mediaStageHtml = `
+            <div class="relative rounded-2xl overflow-hidden h-72 sm:h-96 bg-brand-ink">
+              <img src="${activeImg}" alt="${r.title}" class="w-full h-full object-cover animate-ken-burns opacity-90" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25 flex flex-col justify-between p-4">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-3 py-1 rounded-full bg-brand-primary/90 text-white text-[11px] font-bold">
+                    Live Animated Walkthrough Preview
+                  </span>
+                  <span class="px-2.5 py-1 rounded-full bg-black/50 text-white text-[10px]">
+                    No external video URL attached
+                  </span>
+                </div>
+                <p class="text-xs text-purple-100">
+                  Simulated motion walkthrough using room photography. Request a live or in-person viewing with the host before booking.
+                </p>
+              </div>
+            </div>
+          `;
+        }
+      } else {
+        mediaStageHtml = `
+          <div class="rounded-2xl overflow-hidden h-72 sm:h-96 bg-brand-light">
+            <img src="${activeImg}" alt="${r.title}" class="w-full h-full object-cover transition-transform duration-500" />
+          </div>
+          <div class="flex gap-2.5 overflow-x-auto pb-1">
+            ${r.photos.map((p, i) => `
+              <button onclick="openRoomGalleryModal(${r.id}, ${i}, 'photo')" class="w-20 h-14 rounded-xl overflow-hidden border-2 shrink-0 ${i === selectedIdx ? 'border-brand-primary' : 'border-transparent opacity-70'}">
+                <img src="${p}" alt="Room view ${i + 1}" class="w-full h-full object-cover" />
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      document.getElementById('room-detail-content').innerHTML = `
+        <button onclick="closeModal('room-detail-modal')" class="absolute top-5 right-5 z-10 w-9 h-9 rounded-full bg-brand-light dark:bg-brand-darkBg text-sm font-bold">✕</button>
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-brand-soft text-brand-deep text-xs font-bold">${r.city} • ${r.locality}</span>
+              <h2 class="font-heading text-2xl font-extrabold mt-2">${r.title}</h2>
+              <p class="text-xs text-brand-muted mt-0.5">Listed by ${r.hostName} • Exact street address shared only after host approval</p>
+            </div>
+            <div class="inline-flex rounded-xl bg-brand-light dark:bg-brand-darkBg p-1 border border-purple-100 dark:border-brand-darkBorder self-start">
+              <button onclick="openRoomGalleryModal(${r.id}, ${selectedIdx}, 'photo')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold ${mediaTab === 'photo' ? 'bg-white dark:bg-brand-darkCard text-brand-primary shadow-xs' : 'text-brand-muted'}">Photos (${r.photos.length})</button>
+              <button onclick="openRoomGalleryModal(${r.id}, ${selectedIdx}, 'video')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold ${mediaTab === 'video' ? 'bg-white dark:bg-brand-darkCard text-brand-primary shadow-xs' : 'text-brand-muted'}">Video Tour</button>
+            </div>
+          </div>
+
+          ${mediaStageHtml}
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-brand-light/70 dark:bg-brand-darkBg">
+              <span class="text-brand-muted block">Monthly Rent</span>
+              <strong class="text-base font-extrabold text-brand-primary">₹${r.rent.toLocaleString('en-IN')}/mo</strong>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-brand-light/70 dark:bg-brand-darkBg">
+              <span class="text-brand-muted block">Security Deposit</span>
+              <strong class="text-base font-extrabold">₹${r.deposit.toLocaleString('en-IN')}</strong>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-brand-light/70 dark:bg-brand-darkBg">
+              <span class="text-brand-muted block">Current Flatmates</span>
+              <strong class="text-sm font-bold">${r.currentFlatmates}</strong>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <p class="text-xs text-brand-muted">${r.houseRules}</p>
+            <button onclick="applyForRoom(${r.id}); closeModal('room-detail-modal')" class="px-6 py-3 rounded-xl bg-brand-primary hover:bg-brand-deep text-white text-xs sm:text-sm font-semibold shadow-glow">
+              Send Room Request & Chat with Host
+            </button>
+          </div>
+        </div>
+      `;
+      openModal('room-detail-modal');
+    }
+
+    function applyForRoom(roomId) {
+      const r = ROOMS_DB.find(item => item.id === roomId);
+      if (!r) return;
+
+      state.hostTenantRequests.unshift({
+        id: 'TR-' + Math.floor(300 + Math.random() * 600),
+        roomId: r.id,
+        applicantId: 1,
+        applicantName: state.session.authenticated ? state.session.name : state.userPrefs.name,
+        occupation: state.userPrefs.occupation,
+        moveIn: state.userPrefs.moveIn,
+        budget: state.userPrefs.maxBudget,
+        note: `Interested in "${r.title}". Cleanliness: ${state.userPrefs.cleanliness}, Food: ${state.userPrefs.food}.`,
+        status: 'Pending'
+      });
+
+      const chatTitle = `${r.hostName.split('(')[0].trim()} (Host)`;
+      let chat = state.conversations.find(c => c.name === chatTitle);
+      if (!chat) {
+        chat = {
+          id: 'chat-host-' + r.id,
+          name: chatTitle,
+          subtitle: `${r.title} • ${r.city}`,
+          isGroup: false,
+          myPhoneConsent: false,
+          theirPhoneConsent: false,
+          maskedPhone: '+91 99XXX X3104',
+          revealedPhone: '+91 99102 83104',
+          messages: [
+            { sender: 'me', text: `Hi! I just sent a request for "${r.title}" in ${r.city}. Would love to know more about the flat.`, time: 'Just now' }
+          ]
+        };
+        state.conversations.unshift(chat);
+      }
+      state.activeChatId = chat.id;
+      renderOwnerPortal();
+      renderChatSidebar();
+      renderActiveChat();
+      navigate('messages');
+      showToast('Room request sent to owner! Opened secure in-app chat.', 'success');
+    }
+
+    function handleRoomOwnerCTA() {
+      if (state.session.role === 'owner') navigate('owner-portal');
+      else openAuthModal('owner', 'login');
+    }
+
+    function renderOwnerPortal() {
+      renderHostPhotoPreviewStrip();
+      document.getElementById('owner-req-badge').textContent = `${state.hostTenantRequests.length} Requests`;
+
+      document.getElementById('owner-requests-grid').innerHTML = state.hostTenantRequests.map(req => {
+        const room = ROOMS_DB.find(r => r.id === req.roomId) || ROOMS_DB[0];
+        const candidate = FLATMATES_DB.find(f => f.id === req.applicantId) || FLATMATES_DB[0];
+        const comp = computeCompatibility(candidate);
+
+        return `
+          <div class="p-5 rounded-2xl bg-brand-light/60 dark:bg-brand-darkBg border border-purple-100 dark:border-brand-darkBorder flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h4 class="font-heading font-bold text-base">${req.applicantName}</h4>
+                  <p class="text-xs text-brand-muted">${req.occupation} • Move-in: ${req.moveIn}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-brand-success text-xs font-extrabold">${comp.total}% Fit</span>
+              </div>
+              <p class="text-[11px] font-semibold text-brand-primary">Room: ${room.title}</p>
+              <p class="text-xs text-brand-muted dark:text-slate-300 bg-white dark:bg-brand-darkCard p-3 rounded-xl">"${req.note}"</p>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-purple-100 dark:border-brand-darkBorder">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-brand-muted">Status:</span>
+                <strong class="${req.status === 'Selected & Approved' ? 'text-brand-success' : req.status === 'Declined' ? 'text-brand-error' : 'text-brand-primary'}">${req.status}</strong>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${req.status === 'Pending' ? `
+                  <button onclick="selectTenantForRoom('${req.id}')" class="flex-1 py-2 px-3 rounded-xl bg-brand-success text-white text-xs font-semibold hover:opacity-95 transition">
+                    ✓ Select Tenant
+                  </button>
+                  <button onclick="declineTenantForRoom('${req.id}')" class="py-2 px-3 rounded-xl bg-white dark:bg-brand-darkCard text-xs font-semibold">
+                    Decline
+                  </button>
+                ` : ''}
+                <button onclick="chatWithApplicant('${req.applicantName}', '${room.title}')" class="flex-1 py-2 px-3 rounded-xl bg-brand-primary text-white text-xs font-semibold hover:bg-brand-deep transition">
+                  💬 Chat
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('owner-listings-grid').innerHTML = ROOMS_DB.map(r => buildRoomCard(r, 'directory')).join('');
+    }
+
+    function selectTenantForRoom(reqId) {
+      const req = state.hostTenantRequests.find(r => r.id === reqId);
+      if (!req) return;
+      req.status = 'Selected & Approved';
+      const room = ROOMS_DB.find(r => r.id === req.roomId);
+      if (room) room.status = 'Tenant Selected';
+      renderOwnerPortal();
+      renderRoomsDirectory();
+      showToast(`Selected ${req.applicantName} for "${room?.title}"! Applicant notified.`, 'success');
+    }
+
+    function declineTenantForRoom(reqId) {
+      const req = state.hostTenantRequests.find(r => r.id === reqId);
+      if (!req) return;
+      req.status = 'Declined';
+      renderOwnerPortal();
+      showToast(`Request from ${req.applicantName} declined.`, 'info');
+    }
+
+    function chatWithApplicant(applicantName, roomTitle) {
+      let chat = state.conversations.find(c => c.name === applicantName);
+      if (!chat) {
+        chat = {
+          id: 'chat-app-' + Date.now(),
+          name: applicantName,
+          subtitle: `Applicant for ${roomTitle}`,
+          isGroup: false,
+          myPhoneConsent: false,
+          theirPhoneConsent: true,
+          maskedPhone: '+91 97XXX X5410',
+          revealedPhone: '+91 97412 65410',
+          messages: [
+            { sender: 'me', text: `Hi ${applicantName.split(' ')[0]}! Thanks for your request on "${roomTitle}". When would you like to schedule a visit?`, time: 'Just now' }
+          ]
+        };
+        state.conversations.unshift(chat);
+      }
+      state.activeChatId = chat.id;
+      renderChatSidebar();
+      renderActiveChat();
+      navigate('messages');
+    }
+
+    function handleHostPhotoUpload(e) {
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          state.uploadedHostPhotos.unshift(ev.target.result);
+          renderHostPhotoPreviewStrip();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function addSamplePresetPhotos() {
+      state.uploadedHostPhotos = [...SAMPLE_ROOM_PHOTOS];
+      renderHostPhotoPreviewStrip();
+      showToast('Added 4 interior room photos to your listing.', 'info');
+    }
+
+    function renderHostPhotoPreviewStrip() {
+      const strip = document.getElementById('host-photo-preview-strip');
+      if (!strip) return;
+      strip.innerHTML = state.uploadedHostPhotos.map((src, i) => `
+        <div class="relative w-20 h-14 rounded-xl overflow-hidden border border-purple-200 shrink-0">
+          <img src="${src}" alt="Upload ${i + 1}" class="w-full h-full object-cover" />
+        </div>
+      `).join('');
+    }
+
+    function submitHostRoomListing(e) {
+      e.preventDefault();
+      const photos = state.uploadedHostPhotos.length ? [...state.uploadedHostPhotos] : [...SAMPLE_ROOM_PHOTOS.slice(0, 3)];
+      ROOMS_DB.unshift({
+        id: Date.now(),
+        title: document.getElementById('host-rm-title').value,
+        city: document.getElementById('host-rm-city').value,
+        locality: document.getElementById('host-rm-locality').value + ' (Approx.)',
+        rent: parseInt(document.getElementById('host-rm-rent').value),
+        deposit: parseInt(document.getElementById('host-rm-deposit').value),
+        occupancy: document.getElementById('host-rm-occ').value,
+        furnishing: document.getElementById('host-rm-furn').value,
+        status: 'Available',
+        hostName: `${state.session.name || 'Property Host'} (Verified Owner)`,
+        amenities: ['Fiber Wi-Fi', 'Modular Kitchen', '24x7 Security', 'Balcony'],
+        houseRules: document.getElementById('host-rm-rules').value,
+        videoUrl: document.getElementById('host-rm-video')?.value?.trim() || '',
+        currentFlatmates: '1 Verified Flatmate',
+        photos,
+        activePhotoIdx: 0
+      });
+      closeModal('post-room-modal');
+      renderOwnerPortal();
+      renderRoomsDirectory();
+      renderLanding();
+      renderAdminConsole();
+      showToast('New room listing with photos published to Explore Rooms!', 'success');
+    }
+
+    // =========================================================================
+    // MULTI-ROLE AUTHENTICATION (SEEKER / ROOM OWNER / STRICT PRIVATE ADMIN)
+    // =========================================================================
+    function openAuthModal(role = 'seeker', mode = 'login') {
+      setAuthRole(role);
+      setAuthMode(mode);
+      document.getElementById('auth-step-credentials').classList.remove('hidden');
+      document.getElementById('auth-step-otp').classList.add('hidden');
+      openModal('auth-modal');
+    }
+
+    function quickFillDemo(role) {
+      setAuthRole(role);
+      setAuthMode('login');
+      document.getElementById('inp-identifier').value = role === 'owner' ? 'vikram.host@flatmate.in' : 'aarav.sharma@flatmate.in';
+      document.getElementById('inp-password').value = 'DemoPass@2027';
+    }
+
+    function setAuthRole(role) {
+      state.authRole = role;
+      ['seeker', 'owner', 'admin'].forEach(r => {
+        const btn = document.getElementById(`role-tab-${r}`);
+        btn.className = r === role
+          ? 'py-2 rounded-lg bg-white dark:bg-brand-darkCard shadow-xs text-brand-primary'
+          : 'py-2 rounded-lg text-brand-muted';
+      });
+
+      const isAdmin = role === 'admin';
+      const isOwner = role === 'owner';
+      document.getElementById('auth-mode-toggle').classList.toggle('hidden', isAdmin);
+      document.getElementById('password-field-wrap').classList.toggle('hidden', isAdmin);
+
+      if (isAdmin) {
+        setAuthMode('login');
+        document.getElementById('auth-side-badge').textContent = 'Restricted Governance Access';
+        document.getElementById('auth-side-title').textContent = 'Administrator Verification';
+        document.getElementById('auth-side-desc').textContent = 'Authorized admin email or phone number with 6-digit OTP verification required.';
+        document.getElementById('lbl-identifier').textContent = 'Authorized Admin Email or Mobile Number';
+        document.getElementById('inp-identifier').placeholder = 'Enter authorized admin email or phone';
+      } else if (isOwner) {
+        document.getElementById('auth-side-badge').textContent = 'Room Owner & Property Host';
+        document.getElementById('auth-side-title').textContent = 'List rooms & select compatible flatmates.';
+        document.getElementById('auth-side-desc').textContent = 'Upload multi-photo room galleries, review tenant requests, and chat safely.';
+        document.getElementById('lbl-identifier').textContent = 'Host Email or Mobile Number';
+        document.getElementById('inp-identifier').placeholder = 'host@example.com or 10-digit mobile';
+      } else {
+        document.getElementById('auth-side-badge').textContent = '18+ Verified Community';
+        document.getElementById('auth-side-title').textContent = 'Find your people. Find your place.';
+        document.getElementById('auth-side-desc').textContent = 'Your mobile number and exact residential address stay private until mutual consent.';
+        document.getElementById('lbl-identifier').textContent = 'Email Address or Mobile Number';
+        document.getElementById('inp-identifier').placeholder = 'you@example.com or 10-digit mobile';
+      }
+    }
+
+    function setAuthMode(mode) {
+      state.authMode = mode;
+      const isReg = mode === 'register' && state.authRole !== 'admin';
+      document.getElementById('reg-extra-fields').classList.toggle('hidden', !isReg);
+      document.getElementById('reg-consent-wrap').classList.toggle('hidden', !isReg);
+      document.getElementById('reg-consent-wrap').classList.toggle('flex', isReg);
+
+      document.getElementById('subtab-login').className = !isReg ? 'text-brand-primary border-b-2 border-brand-primary pb-1' : 'text-brand-muted pb-1';
+      document.getElementById('subtab-register').className = isReg ? 'text-brand-primary border-b-2 border-brand-primary pb-1' : 'text-brand-muted pb-1';
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const rawId = document.getElementById('inp-identifier').value.trim();
+      const normalizedEmail = rawId.toLowerCase();
+      const normalizedPhone = rawId.replace(/\D/g, '').slice(-10);
+
+      // STRICT ADMIN ALLOWLIST CHECK
+      if (state.authRole === 'admin') {
+        const isAuthorizedAdmin = (normalizedEmail === ALLOWED_ADMIN_EMAIL) || (normalizedPhone === ALLOWED_ADMIN_PHONE);
+        if (!isAuthorizedAdmin) {
+          showToast('Unauthorized: Only the designated platform administrator may access the Admin Console.', 'error');
+          return;
+        }
+      }
+
+      if (state.authMode === 'register' && state.authRole !== 'admin') {
+        const dob = document.getElementById('inp-dob').value;
+        const age = Math.floor((Date.now() - new Date(dob).getTime()) / (365.25 * 24 * 60 * 60 * 1000));
+        if (age < 18) {
+          showToast('You must be at least 18 years old to register on Flatmate.', 'error');
+          return;
+        }
+        if (!document.getElementById('inp-consent').checked) {
+          showToast('Please confirm 18+ eligibility and consent to continue.', 'error');
+          return;
+        }
+      }
+
+      const defaultName = state.authRole === 'admin'
+        ? 'Vyshnavi Jodu (Admin)'
+        : (document.getElementById('inp-fullname').value.trim() || (state.authRole === 'owner' ? 'Vikramaditya Rao' : 'Aarav Sharma'));
+
+      state.otpAttempts = 3;
+      state.pendingAuth = {
+        role: state.authRole,
+        mode: state.authMode,
+        identifier: rawId,
+        name: defaultName,
+        isAdmin: (normalizedEmail === ALLOWED_ADMIN_EMAIL) || (normalizedPhone === ALLOWED_ADMIN_PHONE)
+      };
+
+      document.getElementById('otp-target-display').textContent = rawId;
+      document.getElementById('otp-attempts-lbl').textContent = '3 attempts remaining';
+      document.getElementById('auth-step-credentials').classList.add('hidden');
+      document.getElementById('auth-step-otp').classList.remove('hidden');
+    }
+
+    function verifyOTPAndSignIn() {
+      const code = document.getElementById('inp-otp-code').value.trim();
+      if (code !== '739204') {
+        state.otpAttempts = Math.max(0, state.otpAttempts - 1);
+        document.getElementById('otp-attempts-lbl').textContent = `${state.otpAttempts} attempts remaining`;
+        showToast('Invalid 6-digit OTP. Enter preview code 739204.', 'error');
+        return;
+      }
+
+      const p = state.pendingAuth;
+      state.session = {
+        authenticated: true,
+        role: p.isAdmin ? 'admin' : p.role,
+        name: p.name,
+        identifier: p.identifier,
+        isAdmin: p.isAdmin
+      };
+
+      document.getElementById('header-guest-box').classList.add('hidden');
+      document.getElementById('header-auth-box').classList.remove('hidden');
+      document.getElementById('header-auth-box').classList.add('flex');
+      document.getElementById('header-avatar-initial').textContent = p.name.charAt(0).toUpperCase();
+
+      // STRICTLY TOGGLE PRIVATE ADMIN UI ELEMENTS
+      const navAdminBtn = document.getElementById('nav-admin-btn');
+      const mobileAdminTab = document.getElementById('mobile-admin-tab');
+      const adminProtected = document.getElementById('admin-protected-content');
+
+      if (state.session.isAdmin) {
+        navAdminBtn.classList.remove('hidden');
+        navAdminBtn.classList.add('inline-flex');
+        mobileAdminTab.classList.remove('hidden');
+        mobileAdminTab.classList.add('flex');
+        adminProtected.classList.remove('hidden');
+        document.getElementById('header-role-label').textContent = 'Admin Console';
+        document.getElementById('admin-identity-subtitle').textContent = `Authenticated Administrator: ${p.identifier}`;
+      } else {
+        navAdminBtn.classList.add('hidden');
+        mobileAdminTab.classList.add('hidden');
+        adminProtected.classList.add('hidden');
+        document.getElementById('header-role-label').textContent = p.role === 'owner' ? 'Owner Studio' : 'Dashboard';
+      }
+
+      closeModal('auth-modal');
+      showToast(`Verified & signed in as ${p.name}!`, 'success');
+
+      if (state.session.isAdmin) {
+        navigate('admin');
+      } else if (p.role === 'owner') {
+        document.getElementById('owner-portal-heading').textContent = `Welcome, ${p.name} • Room Owner Studio`;
+        navigate('owner-portal');
+      } else {
+        document.getElementById('seeker-welcome-heading').textContent = `Welcome back, ${p.name}`;
+        if (p.mode === 'register') openOnboardingModal();
+        else navigate('dashboard');
+      }
+    }
+
+    function logoutUser() {
+      state.session = { authenticated: false, role: 'guest', name: 'Guest', identifier: '', isAdmin: false };
+      document.getElementById('header-guest-box').classList.remove('hidden');
+      document.getElementById('header-auth-box').classList.add('hidden');
+      document.getElementById('nav-admin-btn').classList.add('hidden');
+      document.getElementById('mobile-admin-tab').classList.add('hidden');
+      document.getElementById('admin-protected-content').classList.add('hidden');
+      navigate('landing');
+      showToast('Signed out securely.', 'info');
+    }
+
+    // =========================================================================
+    // 7-STEP ONBOARDING WIZARD
+    // =========================================================================
+    const OB_STEPS = [
+      'Basic Info & Occupation',
+      'Indian City & Locality',
+      'Monthly Rent Budget',
+      'Food & Kitchen Habits',
+      'Sleep Rhythm & Smoking',
+      'Cleanliness Standards',
+      'Hard Non-Negotiables'
+    ];
+
+    function openOnboardingModal() {
+      state.onboardingStep = 1;
+      renderOnboardingStep();
+      openModal('onboarding-modal');
+    }
+
+    function stepOnboarding(delta) {
+      saveOnboardingStep();
+      const next = state.onboardingStep + delta;
+      if (next < 1) return;
+      if (next > 7) {
+        closeModal('onboarding-modal');
+        renderFlatmatesDirectory();
+        renderGroupsDirectory();
+        renderLanding();
+        showToast('Compatibility scores recalculated across all profiles & groups!', 'success');
+        return;
+      }
+      state.onboardingStep = next;
+      renderOnboardingStep();
+    }
+
+    function renderOnboardingStep() {
+      const s = state.onboardingStep;
+      const pct = Math.round((s / 7) * 100);
+      document.getElementById('ob-step-title').textContent = `Step ${s} of 7 • ${OB_STEPS[s - 1]}`;
+      document.getElementById('ob-step-pct').textContent = `${pct}%`;
+      document.getElementById('ob-progress-bar').style.width = `${pct}%`;
+      document.getElementById('ob-next-btn').textContent = s === 7 ? 'Recalculate Matches ✓' : 'Save & Continue →';
+
+      const u = state.userPrefs;
+      const body = document.getElementById('ob-step-body');
+      if (s === 1) {
+        body.innerHTML = `<h3 class="font-heading text-xl font-bold">Your Role & Occupation</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="text-xs font-semibold">Display Name</label><input id="ob-name" value="${u.name}" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm" /></div>
+            <div><label class="text-xs font-semibold">Occupation</label><select id="ob-occ" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm"><option ${u.occupation === 'Working Professional' ? 'selected' : ''}>Working Professional</option><option ${u.occupation === 'Student' ? 'selected' : ''}>Student</option></select></div>
+          </div>`;
+      } else if (s === 2) {
+        body.innerHTML = `<h3 class="font-heading text-xl font-bold">Preferred City & Locality</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="text-xs font-semibold">City</label><select id="ob-city" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm">${['Bengaluru', 'Hyderabad', 'Mumbai', 'Pune', 'Delhi NCR', 'Gurugram', 'Noida', 'Chennai', 'Kolkata', 'Ahmedabad'].map(c => `<option ${u.city === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+            <div><label class="text-xs font-semibold">Locality</label><input id="ob-loc" value="${u.locality}" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm" /></div>
+          </div>`;
+      } else if (s === 3) {
+        body.innerHTML = `<h3 class="font-heading text-xl font-bold">Monthly Rent Budget</h3>
+          <div><label class="text-xs font-semibold">Maximum Monthly Rent (₹)</label><input id="ob-budget" type="number" value="${u.maxBudget}" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm" /></div>`;
+      } else if (s === 4) {
+        body.innerHTML = `<h3 class="font-heading text-xl font-bold">Food & Cooking Habits</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="text-xs font-semibold">Food Habit</label><select id="ob-food" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm">${['Vegetarian', 'Eggetarian', 'Non-Vegetarian', 'Vegan'].map(f => `<option ${u.food === f ? 'selected' : ''}>${f}</option>`).join('')}</select></div>
+            <div><label class="text-xs font-semibold">Cooking Style</label><select id="ob-cook" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm">${['Cooks Often', 'Shared Cook', 'Occasional'].map(c => `<option ${u.cooking === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+          </div>`;
+      } else if (s === 5) {
+        body.innerHTML = `<h3 class="font-heading text-xl font-bold">Daily Sleep & Smoking Preferences</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="text-xs font-semibold">Sleep Schedule</label><select id="ob-sleep" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm"><option ${u.sleep === 'Early Bird' ? 'selected' : ''}>Early Bird</option><option ${u.sleep === 'Night Owl' ? 'selected' : ''}>Night Owl</option></select></div>
+            <div><label class="text-xs font-semibold">Smoking Preference</label><select id="ob-smoke" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm"><option ${u.smoking === 'Non-Smoker' ? 'selected' : ''}>Non-Smoker</option><option ${u.smoking === 'Occasional' ? 'selected' : ''}>Occasional</option></select></div>
+          </div>`;
+      } else if (s === 6) {
+        body.innerHTML = `<h3 class="font-heading text-xl font-bold">Cleanliness Expectations</h3>
+          <div><label class="text-xs font-semibold">Cleanliness Standard</label><select id="ob-clean" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-brand-light dark:bg-brand-darkBg text-sm"><option ${u.cleanliness === 'High' ? 'selected' : ''}>High</option><option ${u.cleanliness === 'Moderate' ? 'selected' : ''}>Moderate</option></select></div>`;
+      } else {
+        body.innerHTML = `<h3 class="font-heading text-xl font-bold">Non-Negotiable Lifestyle Rules</h3>
+          <div class="space-y-2.5 text-xs">
+            <label class="p-3.5 rounded-xl bg-brand-light dark:bg-brand-darkBg flex items-center justify-between"><span class="font-semibold">Hard Requirement: Smoke-Free Apartment</span><input id="ob-hard-smoke" type="checkbox" ${u.hardNonSmoker ? 'checked' : ''} class="accent-brand-primary w-4 h-4" /></label>
+            <label class="p-3.5 rounded-xl bg-brand-light dark:bg-brand-darkBg flex items-center justify-between"><span class="font-semibold">Hard Requirement: Vegetarian / Vegan Kitchen Only</span><input id="ob-hard-veg" type="checkbox" ${u.hardVegOnly ? 'checked' : ''} class="accent-brand-primary w-4 h-4" /></label>
+          </div>`;
+      }
+    }
+
+    function saveOnboardingStep() {
+      const s = state.onboardingStep;
+      const u = state.userPrefs;
+      if (s === 1) { u.name = document.getElementById('ob-name')?.value || u.name; u.occupation = document.getElementById('ob-occ')?.value || u.occupation; }
+      if (s === 2) { u.city = document.getElementById('ob-city')?.value || u.city; u.locality = document.getElementById('ob-loc')?.value || u.locality; }
+      if (s === 3) { u.maxBudget = parseInt(document.getElementById('ob-budget')?.value) || u.maxBudget; }
+      if (s === 4) { u.food = document.getElementById('ob-food')?.value || u.food; u.cooking = document.getElementById('ob-cook')?.value || u.cooking; }
+      if (s === 5) { u.sleep = document.getElementById('ob-sleep')?.value || u.sleep; u.smoking = document.getElementById('ob-smoke')?.value || u.smoking; }
+      if (s === 6) { u.cleanliness = document.getElementById('ob-clean')?.value || u.cleanliness; }
+      if (s === 7) { u.hardNonSmoker = document.getElementById('ob-hard-smoke')?.checked ?? u.hardNonSmoker; u.hardVegOnly = document.getElementById('ob-hard-veg')?.checked ?? u.hardVegOnly; }
+    }
+
+    // =========================================================================
+    // MESSAGING, MUTUAL PHONE SHARE CONSENT & DASHBOARD
+    // =========================================================================
+    function connectWithFlatmate(id) {
+      const f = FLATMATES_DB.find(item => item.id === id);
+      if (!f) return;
+      let chat = state.conversations.find(c => c.name === f.name);
+      if (!chat) {
+        chat = {
+          id: 'chat-' + Date.now(),
+          name: f.name,
+          subtitle: `${f.city} • ${f.locality.split('/')[0]}`,
+          isGroup: false,
+          myPhoneConsent: false,
+          theirPhoneConsent: true,
+          maskedPhone: '+91 98XXX X8821',
+          revealedPhone: '+91 98201 48821',
+          messages: [{ sender: 'me', text: `Hi ${f.name.split(' ')[0]}! Sent a connection request—our lifestyle preferences align well.`, time: 'Just now' }]
+        };
+        state.conversations.unshift(chat);
+      }
+      state.activeChatId = chat.id;
+      renderChatSidebar();
+      renderActiveChat();
+      showToast(`Connection request sent to ${f.name}! Secure chat ready.`, 'success');
+    }
+
+    function renderChatSidebar() {
+      const q = (document.getElementById('chat-search')?.value || '').toLowerCase();
+      const filtered = state.conversations.filter(c => c.name.toLowerCase().includes(q));
+      document.getElementById('chat-sidebar-list').innerHTML = filtered.map(c => `
+        <button onclick="selectChat('${c.id}')" class="w-full p-4 text-left hover:bg-brand-light/70 dark:hover:bg-brand-darkBg transition ${c.id === state.activeChatId ? 'bg-brand-light dark:bg-brand-darkBg border-l-4 border-brand-primary' : ''}">
+          <div class="flex justify-between items-center">
+            <p class="font-heading font-bold text-sm">${c.name}</p>
+            <span class="text-[10px] text-brand-muted">${c.isGroup ? 'Group' : 'Direct'}</span>
+          </div>
+          <p class="text-xs text-brand-muted truncate mt-0.5">${c.messages[c.messages.length - 1]?.text || ''}</p>
+        </button>
+      `).join('');
+    }
+
+    function selectChat(id) {
+      state.activeChatId = id;
+      renderChatSidebar();
+      renderActiveChat();
+    }
+
+    function renderActiveChat() {
+      const chat = state.conversations.find(c => c.id === state.activeChatId) || state.conversations[0];
+      if (!chat) return;
+
+      document.getElementById('chat-header-bar').innerHTML = `
+        <div>
+          <h3 class="font-heading font-bold text-base">${chat.name}</h3>
+          <p class="text-xs text-brand-muted">${chat.subtitle}</p>
+        </div>
+        <button onclick="fileSafetyReport('${chat.name}')" class="px-3 py-1.5 rounded-xl bg-red-50 dark:bg-red-950/50 text-brand-error text-xs font-semibold">Report / Block</button>
+      `;
+
+      const consentBar = document.getElementById('chat-phone-consent-bar');
+      if (chat.isGroup) {
+        consentBar.innerHTML = `<span class="text-brand-muted">Group Privacy: Member mobile numbers remain private by default.</span>`;
+      } else if (chat.myPhoneConsent && chat.theirPhoneConsent) {
+        consentBar.innerHTML = `
+          <span class="text-brand-success font-semibold">✓ Mutual Phone Consent Active: ${chat.name}'s number is <strong>${chat.revealedPhone}</strong></span>
+          <button onclick="togglePhoneConsent('${chat.id}', false)" class="text-brand-error font-semibold hover:underline">Withdraw Future Consent</button>
+        `;
+      } else {
+        consentBar.innerHTML = `
+          <span>Phone numbers are private (${chat.maskedPhone}). Both parties must approve before numbers reveal.</span>
+          <button onclick="togglePhoneConsent('${chat.id}', true)" class="px-3 py-1 rounded-lg bg-brand-primary text-white font-semibold">Approve Mutual Phone Share</button>
+        `;
+      }
+
+      document.getElementById('chat-feed').innerHTML = chat.messages.map(m => `
+        <div class="flex ${m.sender === 'me' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-md px-4 py-2.5 rounded-2xl text-xs sm:text-sm ${
+            m.sender === 'me'
+              ? 'bg-brand-primary text-white rounded-br-sm'
+              : 'bg-white dark:bg-brand-darkCard border border-purple-100 dark:border-brand-darkBorder rounded-bl-sm'
+          }">
+            <p>${m.text}</p>
+            <span class="block text-[10px] opacity-70 mt-1 text-right">${m.time}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function togglePhoneConsent(chatId, val) {
+      const c = state.conversations.find(item => item.id === chatId);
+      if (!c) return;
+      c.myPhoneConsent = val;
+      renderActiveChat();
+      showToast(val ? 'Mutual phone-sharing consent approved.' : 'Consent withdrawn for future disclosure.', val ? 'success' : 'info');
+    }
+
+    function appendChatEmoji(emoji) {
+      const inp = document.getElementById('chat-input');
+      inp.value = (inp.value + ' ' + emoji).trim();
+      inp.focus();
+    }
+
+    function handleSendMessage(e) {
+      e.preventDefault();
+      const inp = document.getElementById('chat-input');
+      const text = inp.value.trim();
+      if (!text) return;
+      const c = state.conversations.find(item => item.id === state.activeChatId);
+      if (c) {
+        c.messages.push({ sender: 'me', text, time: 'Just now' });
+        inp.value = '';
+        renderActiveChat();
+        renderChatSidebar();
+      }
+    }
+
+    function toggleSaveProfile(id) {
+      const idx = state.savedProfiles.indexOf(id);
+      if (idx > -1) state.savedProfiles.splice(idx, 1);
+      else state.savedProfiles.push(id);
+      renderFlatmatesDirectory();
+      renderLanding();
+      renderSeekerDashboard();
+      showToast(idx > -1 ? 'Removed from saved profiles.' : 'Saved profile to your dashboard.', 'info');
+    }
+
+    function toggleSaveRoom(id) {
+      const idx = state.savedRooms.indexOf(id);
+      if (idx > -1) state.savedRooms.splice(idx, 1);
+      else state.savedRooms.push(id);
+      renderRoomsDirectory();
+      renderLanding();
+      renderSeekerDashboard();
+      showToast(idx > -1 ? 'Removed room from saved list.' : 'Room shortlisted to your dashboard.', 'info');
+    }
+
+    function renderSeekerDashboard() {
+      document.getElementById('seeker-requests-list').innerHTML = state.seekerRequests.map(r => `
+        <div class="p-4 rounded-2xl bg-brand-light/70 dark:bg-brand-darkBg flex flex-col gap-2 text-xs">
+          <div class="flex justify-between"><strong>${r.name} • ${r.city}</strong><span class="font-bold text-brand-primary">${r.status}</span></div>
+          <p class="text-brand-muted">"${r.note}"</p>
+          ${r.status === 'Pending' ? `<div class="flex gap-2 pt-1"><button onclick="acceptSeekerRequest('${r.id}')" class="px-3.5 py-1.5 rounded-lg bg-brand-primary text-white font-semibold">Accept & Chat</button></div>` : ''}
+        </div>
+      `).join('');
+
+      const saved = FLATMATES_DB.filter(f => state.savedProfiles.includes(f.id));
+      document.getElementById('seeker-saved-list').innerHTML = saved.map(f => `
+        <div class="p-3.5 rounded-2xl bg-brand-light/60 dark:bg-brand-darkBg flex items-center justify-between text-xs">
+          <div><strong>${f.name}</strong><span class="block text-brand-muted">${f.city} • ₹${f.budget.toLocaleString('en-IN')}/mo</span></div>
+          <button onclick="openProfileModal(${f.id})" class="px-3 py-1.5 rounded-lg bg-white dark:bg-brand-darkCard text-brand-primary font-semibold">View</button>
+        </div>
+      `).join('');
+    }
+
+    function acceptSeekerRequest(id) {
+      const req = state.seekerRequests.find(r => r.id === id);
+      if (!req) return;
+      req.status = 'Accepted';
+      renderSeekerDashboard();
+      connectWithFlatmate(req.fromId);
+    }
+
+    function downloadPersonalDataJSON() {
+      const uri = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(state.userPrefs, null, 2));
+      const a = document.createElement('a');
+      a.href = uri;
+      a.download = 'flatmate-personal-preferences.json';
+      a.click();
+      showToast('Exported your personal preferences (JSON).', 'success');
+    }
+
+    // =========================================================================
+    // ADMIN CONSOLE RENDERER (Visible ONLY to joduvyshnavi@gmail.com / 6300195078)
+    // =========================================================================
+    function renderAdminConsole() {
+      document.getElementById('adm-count-users').textContent = FLATMATES_DB.length;
+      document.getElementById('adm-count-groups').textContent = GROUPS_DB.length;
+      document.getElementById('adm-count-rooms').textContent = ROOMS_DB.length;
+      document.getElementById('adm-count-reports').textContent = state.reports.length;
+
+      document.getElementById('admin-rooms-list').innerHTML = ROOMS_DB.map(r => `
+        <div class="p-3.5 rounded-2xl bg-brand-light/60 dark:bg-brand-darkBg flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div>
+            <strong>${r.title}</strong> • <span class="text-brand-muted">${r.city} (₹${r.rent.toLocaleString('en-IN')}/mo)</span>
+          </div>
+          <button onclick="removeRoomListingAdmin(${r.id})" class="px-3 py-1.5 rounded-lg bg-red-50 text-brand-error font-semibold hover:bg-red-100">Remove Listing</button>
+        </div>
+      `).join('');
+
+      document.getElementById('admin-reports-list').innerHTML = state.reports.map(rep => `
+        <div class="p-3.5 rounded-2xl bg-brand-light/60 dark:bg-brand-darkBg flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div><strong class="text-brand-primary">${rep.id}</strong> • <strong>${rep.target}</strong><p class="text-brand-muted">${rep.reason}</p></div>
+          <button onclick="resolveReportAdmin('${rep.id}')" class="px-3 py-1.5 rounded-lg bg-brand-primary text-white font-semibold">${rep.status === 'Resolved' ? 'Resolved ✓' : 'Resolve & Audit'}</button>
+        </div>
+      `).join('');
+    }
+
+    function removeRoomListingAdmin(roomId) {
+      ROOMS_DB = ROOMS_DB.filter(r => r.id !== roomId);
+      renderAdminConsole();
+      renderRoomsDirectory();
+      renderLanding();
+      showToast('Room listing removed by administrator.', 'warning');
+    }
+
+    function resolveReportAdmin(repId) {
+      const r = state.reports.find(item => item.id === repId);
+      if (r) r.status = 'Resolved';
+      renderAdminConsole();
+      showToast(`Report ${repId} marked resolved in audit log.`, 'success');
+    }
+
+    function fileSafetyReport(target) {
+      state.reports.unshift({ id: 'RPT-' + Math.floor(200 + Math.random() * 700), target, reason: 'User safety report filed', status: 'Under Review' });
+      renderAdminConsole();
+      showToast(`Safety report filed for ${target}.`, 'warning');
+    }
+
+    function toggleNotificationDrawer() {
+      document.getElementById('notification-drawer').classList.toggle('hidden');
+    }
+
+    function renderNotifications() {
+      document.getElementById('notifications-feed').innerHTML = state.notifications.map(n => `
+        <div class="p-3.5 rounded-2xl border ${n.unread ? 'bg-brand-light/80 dark:bg-purple-950/40 border-purple-200' : 'bg-white dark:bg-brand-darkBg border-purple-50'} text-xs space-y-1">
+          <p class="font-medium">${n.text}</p>
+          <span class="text-[10px] text-brand-muted">${n.time}</span>
+        </div>
+      `).join('');
+    }
+
+    function markNotificationsRead() {
+      state.notifications.forEach(n => n.unread = false);
+      document.getElementById('nav-notif-badge').textContent = '0';
+      renderNotifications();
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function showToast(msg, type = 'info') {
+      const region = document.getElementById('toast-region');
+      const div = document.createElement('div');
+      const border = type === 'error' ? 'border-brand-error' : type === 'success' ? 'border-brand-success' : 'border-brand-primary';
+      div.className = `pointer-events-auto p-4 rounded-2xl bg-white dark:bg-brand-darkCard border-l-4 ${border} shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 animate-view`;
+      div.innerHTML = `<span class="w-2 h-2 rounded-full bg-brand-primary shrink-0"></span><span>${msg}</span>`;
+      region.appendChild(div);
+      setTimeout(() => div.remove(), 3800);
+    }
+  </script>
+</body>
+</html>
